@@ -1,14 +1,19 @@
 <?php
 
-$servidor = "localhost:3306";
+$servidor = "localhost";
 $usuario = "root";
-$senha = "@mySQL_1MA";
+$senha = "";
+$banco = "pergbyte";
 
-$conexao = mysqli_connect($servidor,$usuario,$senha);
+   $conexao = mysqli_connect($servidor,$usuario,$senha,$banco);
+   mysqli_set_charset($conexao, "utf8mb4");
+ 
 
-if(!$conexao){
-   header("Location: https://localhost/pergByte/html/error500.php");
-   die();
+if($conexao){
+
+}else{
+    header("Location: http://localhost/pergByte/pages/error500.php");
 }
 
-?>
+
+?> 

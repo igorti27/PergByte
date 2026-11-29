@@ -1,71 +1,117 @@
 <?php
 
-include_once("../../bdphp/conecta_bd.php");
-include_once("../../funcoes/funcoes.php");
+ session_start();
 
-$error = false;
-$reposta = "";
+include_once "../../bdphp/conecta_bd.php" ;
+include_once "../../funcoes/funcoes.php" ;
 
 sleep(5);
 
-$nomeAutor = $_GET['pesquisaAutores'];
-$nomeAutor = validarDadosGeral($nomeAutor);
+if($_SERVER["REQUEST_METHOD"] !== "POST"){
 
-if (empty($nomeAutor)) {
+   responder(true,"Falha ao tentar fazer a requisição!","notificacaoErrorAutor");
 
-  $error = true;
-  $reposta = 'nome invalido';
+}
 
-  mysqli_close($conexao);
-  
-  return json_encode(array('error' => true, 'reposta' => 'nomeinvalido'));
 
-} else {
+$nomeAutor = isset($_POST["pesquisaAutores"]) ? trim($_POST["pesquisaAutores"]) : null;
 
-  $sql = "SELECT id, nome, nacionalidade, descricao FROM autor WHERE nome = $nomeAutor";
 
-  $autores = mysqli_query($conexao, $sql);
+//Validação do campo de busca por Autor
+if(empty($nomeAutor)) {
+     responder(true,"Nome do Autor é obrigatório!","notificacaoErrorAutor");
+}else{
+   
+    if(mb_strlen($nomeAutor,"UTF-8") < 2 || mb_strlen($nomeAutor,"UTF-8") > 100) {
+      responder(true,"Tamanho de caracteres inválido!","notificacaoErrorAutor");
+    }
 
-  if (mysqli_num_rows($autores) > 0) {
+    if(!preg_match("/^[a-zA-ZÀ-ÿ' -]+$/u",$nomeAutor)){
+      responder(true,"Caracteres inválidos!","notificacaoErrorAutor");
+    }
+}
 
-    $resp = "";
 
-    while ($tupla = mysqli_fetch_assoc($autores)) {
+// Consulta SQL
+   $sql = "SELECT id, autor, nacionalidade, descricao FROM autor WHERE autor = ?";
 
-      $id = validarDadosGeral($tupla["id"]);
-      $nome = validarDadosGeral($tupla["nome"]);
-      $nacionalidade = validarDadosGeral($tupla["nacionalidade"]);
-      $descricao = validarDadosGeral($tupla["descricao"]);
+   $stmt = mysqli_prepare($conexao, $sql);  // Prepara uma instrução SQL para execução
 
-      if (empty($nacionalidade) || $nacionalidade == null) {
-        $nacionalidade = "-";
+  //Validação da preparação
+      if(!$stmt){
+          responder(true,"Falha ao preparar a consulta","notificacaoErrorAutor");
       }
-      if (empty($descricao) || $descricao == null) {
-        $descricao = "-";
-      }
 
-      $id = encrypt($id);
+         // s -> String
+         // i -> inteiro/bool
+         // d -> Decimal/Float
+         // b -> dados binários e IMG 
 
-      $informacao = "informacaoAutor" . (string)$id;
-      $exclusao = "exclusaoAutor" . (string)$id;
-      $edicao = "edicaoAutor" . (string)$id;
+  //Vinculação dos ? à suas várriaveis
+   mysqli_stmt_bind_param($stmt,"s",$nomeAutor);  //  Vincula variáveis a uma instrução preparada como parâmetros
 
-      $btnFecharInformacao = "btnFecharInformacaoAutor".(string)$id;
-      $btnSalvarAlteracoes = "btnSalvarAlteracoesAutor".(string)$id;
-      $btnExluirAutor = "btnExcluirAutor". (string)$id;
+   $consulta = mysqli_stmt_execute($stmt);  // Executa uma declaração preparada
 
-      $formularioEdicao = "formularioEdicaoAutor" . (string)$id;
-      $nomeformedicao = "nomeEdicaoAutor" . (string)$id;
-      $nacionalidadeformedicao = "nacionalidadeEdicaoAutor" . (string)$id;
-      $descricaoformedicao = "descricaoEdicaoAutor" . (string)$id;
+  //Verifica se  fez a consulta
+  if($consulta){
 
-      $resultadoPesquisa = "resultadoPesquisaAutor" . (string)$id;
+     $autores = mysqli_stmt_get_result($stmt); // Pega o resultado da consulta já que $Consulta só é bool
+
+     $resp = "";
+
+
+     //Preparação das Finchas e Enviso
+     if(mysqli_num_rows($autores) > 0){
+
+        while($tupla = mysqli_fetch_assoc($autores)){
+
+
+              $id = validarDadosGeral($tupla["id"]);
+              $idcriptografado = criptografar($id);
+              $nome = validarDadosGeral($tupla["autor"]);
+              $nacionalidade = validarDadosGeral($tupla["nacionalidade"]);
+              $descricao = validarDadosGeral($tupla["descricao"]);
+
+              //Adiciona uma hífen nas variáveis opcionais para indicar que não forma infromadas
+             if (empty($nacionalidade) || $nacionalidade == null) {
+                 $nacionalidade = "-";
+             }
+
+             if (empty($descricao) || $descricao == null) {
+                 $descricao = "-";
+             }
+
+              $informacao = "informacaoAutor" . (string)$idcriptografado;
+              $nomeCardinfo = "nomeAutorInfo" . (string)$idcriptografado;
+              $nacionalidadeCardinfo = "nacionalidadeAutorInfo" . (string)$idcriptografado;
+              $descricaoCardinfo = "descricaoAutorInfo" . (string)$idcriptografado;
+
+              $exclusao = "exclusaoAutor" . (string)$idcriptografado;
+              $nomeCardExclusao = "nomeAutorExclusao" . (string)$idcriptografado;
+              $nacionalidadeCardExclusao = "nacionalidadeAutorExclusao" . (string)$idcriptografado;
+              $descricaoCardExclusao = "descricaoAutorExclusao" . (string)$idcriptografado;
+              
+
+              $btnFecharInformacao = "btnFecharInformacaoAutor".(string)$idcriptografado;
+              $btnSalvarAlteracoes = "btnSalvarAlteracoesAutor".(string)$idcriptografado;
+              $btnExluirAutor = "btnExcluirAutor". (string)$idcriptografado;
+
+              $edicao = "edicaoAutor" . (string)$idcriptografado;
+              $formularioEdicao = "formularioEdicaoAutor" . (string)$idcriptografado;
+              $nomeformedicao = "nomeAutorEdicao" . (string)$idcriptografado;
+              $nacionalidadeformedicao = "nacionalidadeAutorEdicao" . (string)$idcriptografado;
+              $descricaoformedicao = "descricaoAutorEdicao" . (string)$idcriptografado;
+
+              $resultadoPesquisa = "resultadoPesquisaAutor" . (string)$idcriptografado;
+
+              $resultadoPesquisaNome = "nomeAutorCard" . (string)$idcriptografado;
+              $resultadoPesquisaNacionalidade = "nacionalidadeAutorCard" . (string)$idcriptografado;
 
       $resp .= "
              <!--Janelas-->
 
              <!--Janela que exibe as informações-->
-              <div class='modal' tabindex='-1' id= '$informacao'  class='informacoes'>
+              <div class='modal informacoes' tabindex='-1' id= '$informacao'>
                <div class='modal-dialog'>
                 <div class='modal-content'>
                  <div class='modal-header'>
@@ -78,22 +124,23 @@ if (empty($nomeAutor)) {
                  ></button>
                 </div>
             <div class='modal-body d-flex flex-column gap-2'>
-              <p class='mb-0 text-muted'><strong>Nome:</strong>'$nome'</p>
+              <p class='mb-0 text-muted text-break' id='$nomeCardinfo'><strong>Nome:</strong>$nome</p>
 
-              <p class='mb-0 text-muted'>
-                <strong>Nascionalidade:</strong> '$nacionalidade'
+              <p class='mb-0 text-muted text-break' id='$nacionalidadeCardinfo'>
+                <strong>Nacionalidade:</strong> $nacionalidade
               </p>
 
-              <p class='mb-0 text-muted'>
+              <p class='mb-0 text-muted text-break' id='$descricaoCardinfo'>
                 <strong>Descrição:</strong> 
-                 '$descricao'
+                  $descricao
               </p>
             </div>
             <div class='modal-footer'>
               <button
                 type='button'
-                class='btn btn-secondary'
+                class='btn btn-danger'
                 data-bs-dismiss='modal'
+                id='$btnFecharInformacao'
               >
                 Fechar
               </button>
@@ -103,7 +150,7 @@ if (empty($nomeAutor)) {
       </div>
 
       <!--Janela de confirmação de exclusão-->
-      <div class='modal' tabindex='-1' id='$exclusao' class='exclusoes'>
+      <div class='modal exclusoes' tabindex='-1' id='$exclusao'>
         <div class='modal-dialog'>
           <div class='modal-content'>
             <div class='modal-header'>
@@ -117,15 +164,15 @@ if (empty($nomeAutor)) {
             </div>
             <div class='modal-body d-flex flex-column gap-2'>
             
-              <input type='hidden' name='idExclusao' value= '$id'>
+              <input type='hidden' name='idExclusaoAutor' value= '$idcriptografado'>
 
-              <p class='mb-0 text-muted'><strong>Nome:</strong>'$nome'</p>
+              <p class='mb-0 text-muted' id='$nomeCardExclusao'><strong>Nome:</strong>'$nome'</p>
 
-              <p class='mb-0 text-muted'>
-                <strong>Nascionalidade:</strong> '$nacionalidade'
+              <p class='mb-0 text-muted' id='$nacionalidadeCardExclusao'>
+                <strong>Nacionalidade:</strong> '$nacionalidade'
               </p>
 
-              <p class='mb-0 text-muted'>
+              <p class='mb-0 text-muted' id='$descricaoCardExclusao'>
                 <strong>Descrição:</strong> 
                  '$descricao'
               </p>
@@ -147,7 +194,7 @@ if (empty($nomeAutor)) {
       </div>
 
       <!--Janela de edição-->
-      <div class='modal' tabindex='-1' id='$edicao'>
+      <div class='modal edicoes' tabindex='-1' id='$edicao'>
         <div class='modal-dialog'>
           <div class='modal-content'>
             <div class='modal-header'>
@@ -167,7 +214,7 @@ if (empty($nomeAutor)) {
                 id='$formularioEdicao'
               >
                 <div class='row g-3'>
-                  <div class='col-10'>
+                  <div class='col-10 d-flex flex-column gap-2'>
                     <label for='nomeEdicaoAutor' class='form-label'
                       >Nome:</label
                     >
@@ -175,11 +222,13 @@ if (empty($nomeAutor)) {
                       type='text'
                       class='form-control'
                       id='$nomeformedicao'
+                      value = '$nome'
                       name='nomeEdicaoAutor'
                       required
                     />
+                     <span id='notificacaoErrorEdicaoNomeAutor$idcriptografado' class='text-danger notificacoesErrorAutor'></span>
                   </div>
-                  <div class='col-8'>
+                  <div class='col-8 d-flex flex-column gap-2 '>
                     <label for='$nacionalidadeformedicao' class='form-label'
                       >Nacionalidade:</label
                     >
@@ -187,11 +236,13 @@ if (empty($nomeAutor)) {
                       type='text'
                       class='form-control'
                       id='$nacionalidadeformedicao'
+                      value = '$nacionalidade'
                       name='nacionalidadeEdicaoAutor'
                       required
                     />
+                    <span id='notificacaoErrorEdicaoNacionalidadeAutor$idcriptografado' class='text-danger notificacoesErrorAutor'></span>
                   </div>
-                  <div class='col-12 d-flex flex-column'>
+                  <div class='col-12  d-flex gap-2 flex-column'>
                     <label for='$descricaoformedicao' class='form-label'
                       >Descrição:</label
                   >
@@ -200,9 +251,11 @@ if (empty($nomeAutor)) {
                       name='descricaoEdicaoAutor'
                       rows='6'
                       cols='6'
-                    ></textarea>
+                    >$descricao</textarea>
+                    <span id='notificacaoErrorEdicaoIdAutor$idcriptografado' class='text-danger notificacoesErrorAutor'></span>
                   </div>
-                  <input type='hidden' value='$id' name='idEdicaoAutor'>
+                  <span id='notificacaoErrorEdicaoDescricaoAutor$idcriptografado' class='text-danger notificacoesErrorAutor'></span>
+                  <input type='hidden' value='$idcriptografado' name='idEdicaoAutor'>
                 </div>
               </form>
             </div>
@@ -214,7 +267,7 @@ if (empty($nomeAutor)) {
               >
                 Cancelar
               </button>
-              <button type='button' class='btn btn-primary btnSalvarAlteracoes' id='$btnSalvarAlteracoes'>
+              <button type='button' class='btn btn-primary btnSalvarAlteracoesAutor' id='$btnSalvarAlteracoes'>
                 Salvar Alterações
               </button>
             </div>
@@ -223,12 +276,11 @@ if (empty($nomeAutor)) {
       </div>
 
       <!--Resultados da Pesquisa-->
-      <div class='row justify-content-center ms-5'>
+      <div class='row justify-content-center ms-5' id='$resultadoPesquisa'>
         <div class='col-md-8 mt-3'>
           <div class='card shadow-sm'>
             <div
               class='card-body'
-              id='$resultadoPesquisa'
               data-bs-toggle='modal'
               data-bs-target='#$informacao'
             >
@@ -238,11 +290,11 @@ if (empty($nomeAutor)) {
                 >
                   <!-- Informações -->
                   <div class='flex-grow-1 d'>
-                    <h5 class='mb-1'>$nome</h5>
+                    <h5 class='mb-1' id='$resultadoPesquisaNome'>$nome</h5>
 
                      <p class='mb-0 text-muted'>
                       <strong>Nacionalidade: </strong>
-                       $nacionalidade
+                       <span id='$resultadoPesquisaNacionalidade'>$nacionalidade</span>
                     </p>
 
                 </div>
@@ -303,32 +355,48 @@ if (empty($nomeAutor)) {
           </div> 
         </div>
       </div>";
-    }
 
-    mysqli_close($conexao);
+       }
 
-    return json_encode(array('error' => false, 'resposta' => $resp));
+       responder(false,$resp,"respostas");
 
-  } else {
+         
+     }else{
 
-    $resp = "
-    <div  class='card shadow-sm'>
-      <div class='card-body'id='nadaencontrado'>
-        <div class='border rounded p-3 mb-3'>
-          <div class='d-flex flex-column flex-md-row align-items-center justify-content-between gap-3'>
-             <!-- Informações -->
-             <h3>Nenhum resultado encontrado</h3>
+      $resp = "
+      <div class='row justify-content-center ms-5'>
+        <div class='col-md-8 mt-3'>
+          <div class='card shadow-sm'>
+           <div  class='card shadow-sm'>
+             <div class='card-body'id='nadaencontrado'>
+               <div class='border rounded p-3 mb-3'>
+                 <div class='d-flex flex-column flex-md-row align-items-center justify-content-between gap-3'>
+                   <!-- Informações -->
+                   <p>Nenhum autor encontrado</p>
+                 </div>
+               </div>
+             </div>
+           </div>
           </div>
+         </div>
         </div>
       </div>
-    </div>
     ";
 
-    mysqli_close($conexao);
+      
+      responder(false,$resp,"resposta");
 
-    return json_encode(array("error"=> false,"resposta"=> $resp));
+    }
+
+    //Termina consulta e encerra o estado de preparação
+    mysqli_stmt_close($stmt);  //  Fecha uma declaração preparada
+    mysqli_close($conexao);
+     
+  }else{
+    mysqli_close($conexao);
+    responder(true,"Não foi possível consultarmos nosso banco de dados!","notificacaoErrorAutor");
   }
 
-}
+   
 
 ?>

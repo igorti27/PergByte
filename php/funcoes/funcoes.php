@@ -11,26 +11,31 @@ function validarDadosGeral($dado){
 
 }
 
-function encrypt($data, $salt='!kQm*fF3pXe1Kbm%9') {
-    $key = hash('SHA256', $salt, true);
-    srand(); $iv = mcrypt_create_iv(mcrypt_get_iv_size(MCRYPT_RIJNDAEL_128, MCRYPT_MODE_CBC), MCRYPT_RAND);
-    if (strlen($iv_base64 = rtrim(base64_encode($iv), '=')) != 22){
-        return false;
-    }
+define("CHAVE_CRIPTO","galjpwbyjsusnag");
 
-    $encrypted = base64_encode(mcrypt_encrypt(MCRYPT_RIJNDAEL_128, $key, $data . md5($data), MCRYPT_MODE_CBC, $iv));
-    return $iv_base64 . $encrypted;
+function criptografar($data) {
+    $metodo = 'AES-256-CBC';
+    $chave = hash('sha256', CHAVE_CRIPTO, true);
+    $iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length($metodo));
+    $criptografado = openssl_encrypt((string)$data, $metodo, $chave, OPENSSL_RAW_DATA, $iv);
+    return rtrim(strtr(base64_encode($iv . $criptografado), '+/', '-_'),'=');
 }
 
-function decrypt($cypher, $salt='!kQm*fF3pXe1Kbm%9') {
-    $key = hash('SHA256', $salt, true);
-    $iv = base64_decode(substr($cypher, 0, 22) . '==');
-    $encrypted = substr($cypher, 22);
-    $decrypted = rtrim(mcrypt_decrypt(MCRYPT_RIJNDAEL_128, $key, base64_decode($encrypted), MCRYPT_MODE_CBC, $iv), "\0\4");
-    $hash = substr($decrypted, -32);
-    $decrypted = substr($decrypted, 0, -32);
-    if (md5($decrypted) != $hash) return false;
-    return $decrypted;
+function descriptografar($tokencripto) {
+    $metodo = 'AES-256-CBC';
+    $chave = hash('sha256', CHAVE_CRIPTO, true);
+    $base64 = strtr($tokencripto, '-_', '+/');
+    $base64 = str_pad($base64, strlen($base64) % 4 === 0 ? strlen($base64) : strlen($base64) + 4 - (strlen($base64) % 4), '=');
+    $dados = base64_decode($base64, true);
+    $ivTamanho = openssl_cipher_iv_length($metodo);
+    
+    if ($dados === false || strlen($dados) <= $ivTamanho) {
+        return false;
+    }
+    
+    $iv = substr($dados, 0, $ivTamanho);
+    $criptografado = substr($dados, $ivTamanho);
+    return openssl_decrypt($criptografado, $metodo, $chave, OPENSSL_RAW_DATA, $iv);
 }
 
 

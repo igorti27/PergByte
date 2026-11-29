@@ -1,94 +1,121 @@
 <?php 
-   include_once("../../bdphp/conecta_bd.php");
-   include_once("../../funcoes/funcoes.php");
+
+   include_once '../../bdphp/conecta_bd.php';
+   include_once '../../funcoes/funcoes.php';
+
+   
 
 
-   if($_SERVER["REQUEST_METHOD"] !== "GET"){  
+   if($_SERVER["REQUEST_METHOD"] !== "POST"){  
 
-      responder(true,"Falha ao tentar fazer a requisição","notificacaoError");
+       mysqli_close($conexao);
+       responder(true,"Falha ao tentar fazer a requisição","notificacaoErrorAutor");
       
    }else{ 
 
-      $nome = isset($_GET["nomeCadastroAutor"]) ? $_GET["nomeCadastroAutor"] : null;
+      //Trim() para remover os espaços em branco das laterais
 
-      $nacionalidade = isset($_GET["nacionalidadeCadastroAutor"]) ? $_GET["nacionalidadeCadastroAutor"] : null;
+      //isset()Verificar se o campo exites.
 
-      $descricao = isset( $_GET["descricaoCadastroAutor"]) ? $_GET["descricaoCadastroAutor"] : null;
+      $nome = isset($_POST["nomeCadastroAutor"]) ? trim($_POST["nomeCadastroAutor"]) : null;
+
+      $nacionalidade = isset($_POST["nacionalidadeCadastroAutor"]) ? trim($_POST["nacionalidadeCadastroAutor"]) : null;
+
+      $descricao = isset( $_POST["descricaoCadastroAutor"]) ? trim($_POST["descricaoCadastroAutor"]) : null;
 
    // Validação de nome
       if(empty($nome) || $nome == null){
-          responder(true,"Nome é um campo obrigatório!","nome");
-      }
 
-   // Validação de descrição
-      if(!empty($descricao)){
+          mysqli_close($conexao);
 
-          if(mb_strlen($descricao) > 1000){
-             responder(true,"Descrição passou dos limites de caractreres!","descricao");
-          }
+          responder(true,"Nome é um campo obrigatório!","notificacaoErrorNomeAutor");
+      }else{
 
-          if(!preg_match("/^[a-zA-ZÀ-ÿ0-9\s'.!?,():;\"-]*$/u",$descricao)){ // * permite ter esses caracters e \s permite quebra de linha
-             responder(true,"Caracteres inválidos!","descricao");
-          }
-      }
-
-   // Validação da nacionalidade
-      if(!empty($nacionalidade)){
-          
-          if(mb_strlen($nacionalidade,'UTF-8') < 3 || mb_strlen($nacionalidade,'UTF-8') > 21){
-             responder(true, "Nacionalidade não atende os requisitos de tamanho!","nacionalidade");
-          }
-
-          if(!preg_match("/^[a-zA-ZÀ-ÿ' -]*$/u",$nacionalidade)){
-             responder(true, "Caracteres inválidos!","nacionalidade");
-          }
-          
-      }
-
-      if(!empty($nome)){
-          
           if(mb_strlen($nome,'UTF-8') < 2 || mb_strlen($nome,'UTF-8') > 100){ // UTF-8 informa que qua À é uma letra só, já que é interpretado A e ` como dois caracteres diferentes
-              responder(true,"Nome possui um tamanho inválido!","nome");
+              mysqli_close($conexao); 
+             responder(true,"Nome possui um tamanho inválido!","notificacaoErrorNomeAutor");
           }  
 
           if(!preg_match("/^[a-zA-ZÀ-ÿ' -]+$/u",$nome)){
-             responder(true,"Caracteres inválidos!","nome");
+              mysqli_close($conexao);
+             responder(true,"Caracteres inválidos!","notificacaoErrorNomeAutor");
           }
-                
+
       }
 
-         $nome = validarDadosGeral($nome);
-         $nacionalidade = validarDadosGeral($nacionalidade);
-         $descricao = validarDadosGeral($descricao);
+   // Validação de descrição
+      if(empty($descricao)){ // Se tiver "", recebe null
 
-         $sql = "INSERT INTO autor (nome, nacionalidade, descricao) VALUES (?,?,?)";
+         $descricao = null;
+         
+      }else{
 
-         $stmt = mysqli_prepare($conexao,$sql);
+         if(mb_strlen($descricao,"UTF-8") > 6000){
+              mysqli_close($conexao);
+             responder(true,"Descrição passou dos limites de caractreres!","notificacaoErrorDescricaoAutor");
+          }
+
+          if(!preg_match("/^[a-zA-ZÀ-ÿ0-9\s'.!?,():;\"-]*$/u",$descricao)){ // * permite ter esses caracters e \s permite quebra de linha
+             mysqli_close($conexao);
+             responder(true,"Caracteres inválidos!","notificacaoErrorDescricaoAutor");
+          }
+         
+      }
+
+   // Validação da nacionalidade
+      if(empty($nacionalidade)){
+          
+         $nacionalidade = null;
+          
+      }else{
+
+         if(mb_strlen($nacionalidade,'UTF-8') < 3 || mb_strlen($nacionalidade,'UTF-8') > 21){
+              mysqli_close($conexao);
+             responder(true, "Nacionalidade não atende os requisitos de tamanho!","notificacaoErrorNacionalidadeAutor");
+          }
+
+          if(!preg_match("/^[a-zA-ZÀ-ÿ' -]*$/u",$nacionalidade)){
+              mysqli_close($conexao);
+             responder(true, "Caracteres inválidos!","notificacaoErrorNacionalidadeAutor");
+          }
+      }
+
+      //SQL para o cadastro
+
+         $sql = "INSERT INTO autor (autor, nacionalidade, descricao) VALUES (?,?,?)";
+
+         $stmt = mysqli_prepare($conexao,$sql);  // Prepara uma instrução SQL para execução
 
          if(!$stmt){
-            responder(true,"Error ao tentar preparar a requisição","notificacaoError");
+      
+            mysqli_close($conexao);
+            responder(true,"Error ao tentar preparar a requisição","notificacaoErrorAutor");
          }
 
-         mysqli_stmt_bind_param($stmt,"sss",$nome,$nacionalidade,$descricao);
+         // s -> String
+         // i -> inteiro/bool
+         // d -> Decimal/Float
+         // b -> dados binários e IMG 
 
 
-         $criacao = mysqli_stmt_execute($stmt);
+         mysqli_stmt_bind_param($stmt,"sss",$nome,$nacionalidade,$descricao); //  Vincula variáveis a uma instrução preparada como parâmetros
 
-         $stmt = mysqli_stmt_close($stmt);
-
-         mysqli_close($conexao);
          
+         $criacao = mysqli_stmt_execute($stmt); // Executa uma declaração preparada
+
+         $stmt = mysqli_stmt_close($stmt); //  Fecha uma declaração preparada
 
          if($criacao){
-            responder(true,"Aluno criado com sucesso","notificacaoSucesso");
+            mysqli_close($conexao);
+            responder(false,"Autor criado com sucesso!","notificacaoSucessoAutor");
          }else{
-            responder(true,"Falha ao cadastrar aluno","notificacaoError");
+             
+            mysqli_close($conexao);
+            responder(true,"Falha ao cadastrar autor!","notificacaoErrorAutor");
          }
 
 
       }
-
-      mysqli_close($conexao);
  
 
 ?>
