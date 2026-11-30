@@ -14,7 +14,7 @@ if($_SERVER["REQUEST_METHOD"] !== "POST"){
 }
 
 
-$nomeAutor = isset($_POST["pesquisaAutores"]) ? trim($_POST["pesquisaAutores"]) : null;
+$nomeAutor = isset($_POST["pesquisaAutores"]) ? trim($_POST["pesquisaAutores"]) : null; //Se exite remove os espaços laterais, senão é null
 
 
 //Validação do campo de busca por Autor
@@ -33,7 +33,7 @@ if(empty($nomeAutor)) {
 
 
 // Consulta SQL
-   $sql = "SELECT id, autor, nacionalidade, descricao FROM autor WHERE autor = ?";
+   $sql = "SELECT id, autor, nacionalidade, descricao FROM autor WHERE autor LIKE ?";
 
    $stmt = mysqli_prepare($conexao, $sql);  // Prepara uma instrução SQL para execução
 
@@ -42,13 +42,14 @@ if(empty($nomeAutor)) {
           responder(true,"Falha ao preparar a consulta","notificacaoErrorAutor");
       }
 
+  $termodeBusca = "%" . $nomeAutor . "%";
          // s -> String
          // i -> inteiro/bool
          // d -> Decimal/Float
          // b -> dados binários e IMG 
 
   //Vinculação dos ? à suas várriaveis
-   mysqli_stmt_bind_param($stmt,"s",$nomeAutor);  //  Vincula variáveis a uma instrução preparada como parâmetros
+   mysqli_stmt_bind_param($stmt,"s",$termodeBusca);  //  Vincula variáveis a uma instrução preparada como parâmetros
 
    $consulta = mysqli_stmt_execute($stmt);  // Executa uma declaração preparada
 
@@ -66,7 +67,8 @@ if(empty($nomeAutor)) {
         while($tupla = mysqli_fetch_assoc($autores)){
 
 
-              $id = validarDadosGeral($tupla["id"]);
+              $id = (int) $tupla["id"];
+              
               $idcriptografado = criptografar($id);
               $nome = validarDadosGeral($tupla["autor"]);
               $nacionalidade = validarDadosGeral($tupla["nacionalidade"]);
@@ -166,13 +168,13 @@ if(empty($nomeAutor)) {
             
               <input type='hidden' name='idExclusaoAutor' value= '$idcriptografado'>
 
-              <p class='mb-0 text-muted' id='$nomeCardExclusao'><strong>Nome:</strong>'$nome'</p>
+              <p class='mb-0 text-muted text-break' id='$nomeCardExclusao'><strong>Nome:</strong>'$nome'</p>
 
-              <p class='mb-0 text-muted' id='$nacionalidadeCardExclusao'>
+              <p class='mb-0 text-muted text-break' id='$nacionalidadeCardExclusao'>
                 <strong>Nacionalidade:</strong> '$nacionalidade'
               </p>
 
-              <p class='mb-0 text-muted' id='$descricaoCardExclusao'>
+              <p class='mb-0 text-muted text-break' id='$descricaoCardExclusao'>
                 <strong>Descrição:</strong> 
                  '$descricao'
               </p>

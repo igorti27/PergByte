@@ -1,4 +1,9 @@
 /* Tema claro*/
+
+*{
+   transition: all 0.001s ease; /* Controla a transição */ 
+}
+
 [data-bs-theme="light"]{
 
    --body: #f8f9fa;
@@ -136,7 +141,6 @@ body{
 
     color: var(--bodyText);
 
-    transition: all 0.3 ease; /* Controla a transição */ 
 
 }
 

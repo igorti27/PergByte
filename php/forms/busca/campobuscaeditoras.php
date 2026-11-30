@@ -1,105 +1,158 @@
-<?php 
-    
-    include_once("../../bdphp/conecta_bd.php");
-    include_once("../../funcoes/funcoes.php");
+<?php
 
-    $error = false;
-    $reposta = "";
+ session_start();
 
-    sleep(5);
+include_once "../../bdphp/conecta_bd.php" ;
+include_once "../../funcoes/funcoes.php" ;
 
-    $nomeEditora = $_GET['pesquisaEditoras'];
-    $nomeEditora = validarDadosGeral($nomeEditora);
+sleep(5);
 
-    if (empty($nomeEditora)) {
+if($_SERVER["REQUEST_METHOD"] !== "POST"){
 
-         $error = true;
-         $reposta = 'nomeinvalido';
+   responder(true,"Falha ao tentar fazer a requisição!","notificacaoErrorEditora");
 
-         mysqli_close($conexao);
-  
-         return json_encode(array('error' => true, 'reposta' => $respota));
+}
 
-    }else{
 
-       $sql = "SELECT * FROM editora WHERE nome = $nomeEditora";
+$nomeEditora = isset($_POST["pesquisaEditoras"]) ? trim($_POST["pesquisaEditoras"]) : null; //Se exite remove os espaços laterais, senão é null
 
-       $editoras = mysqli_query($conexao,$sql);
 
-       if(mysqli_num_rows($editoras) > 0){
+//Validação do campo de busca por Editora
+if(empty($nomeEditora)) {
+     responder(true,"Nome da Editora é obrigatório!","notificacaoErrorEditora");
+}else{
+   
+    if(mb_strlen($nomeEditora,"UTF-8") < 2 || mb_strlen($nomeEditora,"UTF-8") > 100) {
 
-          $resp = "";
+      responder(true,"Tamanho de caracteres inválido!","notificacaoErrorEditora");
 
-          while($tupla = mysqli_fetch_assoc($editoras)){
+    }
 
-                $id = validarDadosGeral($tupla["id"]);
-                $nome = validarDadosGeral($tupla["nome"]);
-                $email = validarDadosGeral($tupla["email"]);
-                $telefone = validarDadosGeral($tupla["telefone"]);
-                $endereco = validarDadosGeral($tupla["endereco"]);
-                $cnpj = validarDadosGeral($tupla["cnpj"]);
+    if(!preg_match("/^[a-zA-ZÀ-ÿ0-9 ,()&.'-]+$/u",$nomeEditora)){ // & -> Permite & e . permite pontos finais
 
-                $id = encrypt($id);
+      responder(true,"Caracteres inválidos!","notificacaoErrorEditora");
+    }
+}
 
-                $informacao = "informacaoEditora" . (string)$id;
-                $exclusao = "exclusaoEditora" . (string)$id;
-                $edicao = "edicaoEditora" . (string)$id;
 
-                $btnFecharInformacao = "btnFecharInformacaoEditora".(string)$id;
-                $btnSalvarAlteracoes = "btnSalvarAlteracoesEditora".(string)$id;
-                $btnExluirEditora = "btnExcluirEditora". (string)$id;
+// Consulta SQL
+   $sql = "SELECT id, nome, email, telefone, endereco, cnpj FROM editora WHERE nome LIKE ?";
 
-                 $formularioEdicao = "formularioEdicaoEditora" . (string)$id;
-                 $nomeformedicao = "nomeEdicaoEditora" . (string)$id;
-                 $emailformedicao = "emailEdicaoEditora" . (string)$id;
-                 $telefoneformedicao = "telefoneEdicaoEditora" . (string)$id;
-                 $enderecoformedicao = "enderecoEdicaoEditora" . (string)$id;
-                 $cnpjformedicao = "cnpjEdicaoEditora". (string)$id; 
+   $stmt = mysqli_prepare($conexao, $sql);  // Prepara uma instrução SQL para execução
 
-                 $resultadoPesquisa = "resultadoPesquisaEditora" . (string)$id;
+  //Validação da preparação
+      if(!$stmt){
+          responder(true,"Falha ao preparar a consulta","notificacaoErrorEditora");
+      }
 
-                 $resp .= "
-                   
-                    
-      <!--Janelas-->
+    $termodeBusca = "%" . $nomeEditora . "%";
+         // s -> String
+         // i -> inteiro/bool
+         // d -> Decimal/Float
+         // b -> dados binários e IMG 
 
-      <!--Janela que exibe as informações-->
-      <div class='modal' tabindex='-1' id='$informacao'>
-        <div class='modal-dialog'>
-          <div class='modal-content'>
-            <div class='modal-header'>
-              <h5 class='modal-title'>Informações</h5>
-              <button
-                type='button'
-                class='btn-close'
-                data-bs-dismiss='modal'
-                aria-label='Close'
-              ></button>
-            </div>
+  //Vinculação dos ? à suas várriaveis
+   mysqli_stmt_bind_param($stmt,"s",$termodeBusca);  //  Vincula variáveis a uma instrução preparada como parâmetros
+
+   $consulta = mysqli_stmt_execute($stmt);  // Executa uma declaração preparada
+
+  //Verifica se  fez a consulta
+  if($consulta){
+
+     $editoras = mysqli_stmt_get_result($stmt); // Pega o resultado da consulta já que $Consulta só é bool
+
+     $resp = "";
+
+
+     //Preparação das Finchas e Enviso
+     if(mysqli_num_rows($editoras) > 0){
+
+        while($tupla = mysqli_fetch_assoc($editoras)){
+
+
+              $id = (int) $tupla["id"];
+              $idcriptografado = criptografar($id);
+              $nome = validarDadosGeral($tupla["nome"]);
+              $email = validarDadosGeral($tupla["email"]);
+              $telefone = validarDadosGeral($tupla["telefone"]);
+              $endereco = validarDadosGeral($tupla["endereco"]);
+              $cnpj = validarDadosGeral($tupla["cnpj"]);
+              
+
+              $informacao = "informacaoEditora" . (string)$idcriptografado;
+              $nomeCardinfo = "nomeEditoraInfo" . (string)$idcriptografado;
+              $emailCardinfo = "emailEditoraInfo" . (string)$idcriptografado;
+              $telefoneCardinfo = "telefoneEditoraInfo" . (string)$idcriptografado;
+              $cnpjCardinfo = "cnpjEditoraInfo" . (string)$idcriptografado;
+              $enderecoCardinfo = "enderecoEditoraInfo" . (string)$idcriptografado;
+
+              $exclusao = "exclusaoEditora" . (string)$idcriptografado;
+              $nomeCardExclusao = "nomeEditoraExclusao" . (string)$idcriptografado;
+              $emailCardExclusao = "emailEditoraExclusao" . (string)$idcriptografado;
+              $telefoneCardExclusao = "telefoneEditoraExclusao" . (string)$idcriptografado;
+              $cnpjCardExclusao = "cnpjEditoraExclusao" . (string)$idcriptografado;
+              $enderecoCardExclusao = "enderecoEditoraExclusao" . (string)$idcriptografado;
+
+              $btnFecharInformacao = "btnFecharInformacaoEditora".(string)$idcriptografado;
+              $btnSalvarAlteracoes = "btnSalvarAlteracoesEditora".(string)$idcriptografado;
+              $btnExluirEditora = "btnExcluirEditora". (string)$idcriptografado;
+
+              $edicao = "edicaoEditora" . (string)$idcriptografado;
+              $formularioEdicao = "formularioEdicaoEditora" . (string)$idcriptografado;
+              $nomeformedicao = "nomeEditoraEdicao" . (string)$idcriptografado;
+              $emailformedicao = "emailEditoraEdicao" . (string)$idcriptografado;
+              $telefoneformedicao = "telefoneEditoraEdicao" . (string)$idcriptografado;
+              $cnpjformedicao = "cnpjEditoraEdicao" . (string)$idcriptografado;
+              $enderecoformedicao = "enderecoEditoraEdicao" . (string)$idcriptografado;
+
+              $resultadoPesquisa = "resultadoPesquisaEditora" . (string)$idcriptografado;
+
+              $resultadoPesquisaNome = "nomeEditoraCard" . (string)$idcriptografado;
+              $resultadoPesquisaemail = "emailEditoraCard" . (string)$idcriptografado;
+
+      $resp .= "
+             <!--Janelas-->
+
+             <!--Janela que exibe as informações-->
+              <div class='modal informacoes' tabindex='-1' id= '$informacao'>
+               <div class='modal-dialog'>
+                <div class='modal-content'>
+                 <div class='modal-header'>
+                 <h5 class='modal-title'>Informações</h5>
+                 <button
+                 type='button'
+                 class='btn-close'
+                 data-bs-dismiss='modal'
+                 aria-label='Close'
+                 ></button>
+                </div>
             <div class='modal-body d-flex flex-column gap-2'>
-              <p class='mb-0 text-muted'><strong>Nome:</strong> $nome </p>
+              <p class='mb-0 text-muted text-break' id='$nomeCardinfo'><strong>Nome:</strong>$nome</p>
 
-              <p class='mb-0 text-muted'><strong>CNPJ:</strong> $cnpj </p>
-
-              <p class='mb-0 text-muted'>
-                <strong>Endereço:</strong>
-                $endereco
+              <p class='mb-0 text-muted text-break' id='$emailCardinfo'>
+                <strong>email:</strong> $email
               </p>
 
-              <p class='mb-0 text-muted'>
-                <strong>E-mail:</strong> 
-                 $email
+              <p class='mb-0 text-muted text-break' id='$telefoneCardinfo'>
+                <strong>Telefone:</strong> 
+                  $telefone
               </p>
 
-              <p class='mb-0 text-muted'>
-                <strong>Telefone:</strong>
-                 $telefone
+               <p class='mb-0 text-muted text-break' id='$enderecoCardinfo'>
+                <strong>Endereço:</strong> 
+                  $endereco
               </p>
+
+              <p class='mb-0 text-muted text-break' id='$cnpjCardinfo'>
+                <strong>CNPJ:</strong> 
+                  $cnpj
+              </p>
+
             </div>
             <div class='modal-footer'>
               <button
                 type='button'
-                class='btn btn-secondary'
+                class='btn btn-danger'
                 data-bs-dismiss='modal'
                 id='$btnFecharInformacao'
               >
@@ -111,7 +164,7 @@
       </div>
 
       <!--Janela de confirmação de exclusão-->
-      <div class='modal' tabindex='-1' id='$exclusao'>
+      <div class='modal exclusoes' tabindex='-1' id='$exclusao'>
         <div class='modal-dialog'>
           <div class='modal-content'>
             <div class='modal-header'>
@@ -124,25 +177,31 @@
               ></button>
             </div>
             <div class='modal-body d-flex flex-column gap-2'>
-              <p class='mb-0 text-muted'><strong>Nome:</strong> $nome </p>
+            
+              <input type='hidden' name='idExclusaoEditora' value= '$idcriptografado'>
 
-              <p class='mb-0 text-muted'><strong>CNPJ:</strong> $cnpj </p>
+              <p class='mb-0 text-muted text-break' id='$nomeCardExclusao'><strong>Nome:</strong>$nome</p>
 
-              <p class='mb-0 text-muted'>
-                <strong>Endereço:</strong>
-                $endereco
+              <p class='mb-0 text-muted text-break' id='$emailCardExclusao'>
+                <strong>email:</strong> $email
               </p>
 
-              <p class='mb-0 text-muted'>
-                <strong>E-mail:</strong> 
-                 $email
+              <p class='mb-0 text-muted text-break' id='$telefoneCardExclusao'>
+                <strong>CNPJ:</strong> 
+                  $telefone
               </p>
 
-              <p class='mb-0 text-muted'>
-                <strong>Telefone:</strong>
-                 $telefone
+               <p class='mb-0 text-muted text-break' id='$enderecoCardExclusao'>
+                <strong>Endereço:</strong> 
+                  $endereco
               </p>
-              <h4>Deseja realmente excluir esta Editora?</h4>
+
+              <p class='mb-0 text-muted text-break' id='$cnpjCardExclusao'>
+                <strong>CNPJ:</strong> 
+                  $cnpj
+              </p>
+
+              <h5>Você realmente deseja excluir esta Editora?</h5>
             </div>
             <div class='modal-footer'>
               <button
@@ -152,14 +211,14 @@
               >
                 Cancelar
               </button>
-               <button type='button' class='btn btn-primary btnExcluirEditora' id='$btnExluirEditora'>Excluir Autor</button>
+              <button type='button' class='btn btn-primary btnExcluirEditora' id='$btnExluirEditora'>Excluir</button>
             </div>
           </div>
         </div>
       </div>
 
       <!--Janela de edição-->
-      <div class='modal' tabindex='-1' id='$edicao'>
+      <div class='modal edicoes' tabindex='-1' id='$edicao'>
         <div class='modal-dialog'>
           <div class='modal-content'>
             <div class='modal-header'>
@@ -173,71 +232,81 @@
             </div>
             <div class='modal-body'>
               <form
-                action= 'div'
+                action='#'
                 target='_self'
-                method='post'
-                id='formularioEdicaoEditora'
+                method='POST'
+                id='$formularioEdicao'
               >
                 <div class='row g-3'>
-                  <div class='col-10'>
-                    <label for='$nomeformedicao' class='form-label'
+                  <div class='col-10 d-flex flex-column gap-2'>
+                    <label for='nomeEdicaoEditora' class='form-label'
                       >Nome:</label
                     >
                     <input
                       type='text'
                       class='form-control'
                       id='$nomeformedicao'
+                      value='$nome'
                       name='nomeEdicaoEditora'
-                      required
+                     
                     />
+                    <span id='notificacaoErrorEdicaoNomeEditora$idcriptografado' class='text-danger notificacoesErrorEditora'></span>
                   </div>
-                  <div class='col-6'>
-                    <label for='$cnpjformedicao' class='form-label'
+                  <div class='col-6 d-flex flex-column gap-2'>
+                    <label for='cnpjEdicaoEditora' class='form-label'
                       >CNPJ:</label
                     >
                     <input
                       type='text'
                       class='form-control'
                       id='$cnpjformedicao'
+                      value='$cnpj'
                       name='cnpjEdicaoEditora'
-                      required
+                      
                     />
+                     <span id='notificacaoErrorEdicaoCNPJEditora$idcriptografado' class='text-danger notificacoesErrorEditora'></span>
                   </div>
-                  <div class='col-8'>
-                    <label for='$telefoneformedicao' class='form-label'
+                  <div class='col-8 d-flex flex-column gap-2'>
+                    <label for='telefoneEdicaoEditora' class='form-label'
                       >Telefone:</label
                     >
                     <input
                       type='text'
                       class='form-control'
                       id='$telefoneformedicao'
+                      value='$telefone'
                       name='telefoneEdicaoEditora'
-                      required
+                      
                     />
+                     <span id='notificacaoErrorEdicaoTelefoneEditora$idcriptografado' class='text-danger notificacoesErrorEditora'></span>
                   </div>
-                   <div class='col-10'>
-                    <label for='$emailformedicao' class='form-label'
+                   <div class='col-10 d-flex flex-column gap-2'>
+                    <label for='emailEdicaoEditora' class='form-label'
                       >Email:</label
                     >
                     <input
                       type='text'
                       class='form-control'
                       id='$emailformedicao'
+                      value='$email'
                       name='emailEdicaoEditora'
-                      required
+                      
                     />
+                    <span id='notificacaoErrorEdicaoEmailEditora$idcriptografado' class='text-danger notificacoesErrorEditora'></span>
                   </div>
-                  <div class='col-8'>
-                   <label for='enderecoEdicaoEditora' class='form-label'>Endereço:</label>
+                  <div class='col-8 d-flex flex-column gap-2'>
+                   <label for='enderecoEdicaoEditora' class='form-labe'>Endereço:</label>
                    <input
                      type='text'
                      class='form-control'
-                     id='enderecoEdicaoEditora'
+                     id='$enderecoformedicao'
+                     value='$endereco'
                      name='enderecoEdicaoEditora'
-                     required
                    >
+                  <span id='notificacaoErrorEdicaoEnderecoEditora$idcriptografado' class='text-danger notificacoesErrorEditora'></span>
                   </div>
-
+                  <span id='notificacaoErrorEdicaoIdEditora$idcriptografado' class='text-danger notificacoesErrorEditora'></span>
+                  <input type='hidden' value='$idcriptografado' name='idEdicaoEditora'>
                 </div>
               </form>
             </div>
@@ -249,7 +318,7 @@
               >
                 Cancelar
               </button>
-              <button type='button' class='btn btn-primary'>
+              <button type='button' class='btn btn-primary btnSalvarAlteracoesEditora' id='$btnSalvarAlteracoes'>
                 Salvar Alterações
               </button>
             </div>
@@ -258,14 +327,13 @@
       </div>
 
       <!--Resultados da Pesquisa-->
-      <div class='row justify-content-center ms-5'>
+      <div class='row justify-content-center ms-5' id='$resultadoPesquisa'>
         <div class='col-md-8 mt-3'>
           <div class='card shadow-sm'>
             <div
               class='card-body'
-              id='$resultadoPesquisa'
               data-bs-toggle='modal'
-              data-bs-target='$informacao'
+              data-bs-target='#$informacao'
             >
               <div class='border rounded p-3 mb-3'>
                 <div
@@ -273,15 +341,14 @@
                 >
                   <!-- Informações -->
                   <div class='flex-grow-1 d'>
-                    <h5 class='mb-1'>$nome</h5>
+                    <h5 class='mb-0' id='$resultadoPesquisaNome'>$nome</h5>
 
-                    <p class='mb-0 text-muted'><strong>Email:</strong> $email</p>
-
-                    <p class='mb-0 text-muted'>
-                      <strong>Telefone:</strong>
-                      $telefone
+                     <p class='mb-0 text-muted'>
+                      <strong>email: </strong>
+                       <span id='$resultadoPesquisaemail'>$email</span>
                     </p>
-                  </div>
+
+                </div>
 
                   <!--Botões-->
                   <div class='d-flex flex-nowrap gap-2'>
@@ -295,7 +362,7 @@
                         <svg
                           xmlns='http://www.w3.org/2000/svg'
                           width='2em'
-                          height='2em'
+                          height=''2em'
                           viewBox='0 0 24 24'
                         >
                           <path d='M0 0h24v24H0z' fill='none' />
@@ -336,32 +403,51 @@
                 </div>
               </div>
             </div>
-          </div>
+          </div> 
         </div>
       </div>";
 
+       }
 
-          }
+       responder(false,$resp,"respostas");
 
-       }else{
          
-          $resp = "
-            <div  class='card shadow-sm'>
+     }else{
+
+      $resp = "
+      <div class='row justify-content-center ms-5'>
+        <div class='col-md-8 mt-3'>
+          <div class='card shadow-sm'>
+           <div  class='card shadow-sm'>
              <div class='card-body'id='nadaencontrado'>
-              <div class='border rounded p-3 mb-3'>
-               <div class='d-flex flex-column flex-md-row align-items-center justify-content-between gap-3'>
-                <!-- Informações -->
-                <p>Nenhuma editora encontrada</p>
+               <div class='border rounded p-3 mb-3'>
+                 <div class='d-flex flex-column flex-md-row align-items-center justify-content-between gap-3'>
+                   <!-- Informações -->
+                   <p>Nenhum editora encontrada</p>
+                 </div>
                </div>
              </div>
            </div>
           </div>
-          ";
+         </div>
+        </div>
+      </div>
+    ";
 
-          mysqli_close($conexao);
+      
+      responder(false,$resp,"resposta");
 
-          return json_encode(array('error' => false, 'resposta' => $resp));
-     
-       }
-        
     }
+
+    //Termina consulta e encerra o estado de preparação
+    mysqli_stmt_close($stmt);  //  Fecha uma declaração preparada
+    mysqli_close($conexao);
+     
+  }else{
+    mysqli_close($conexao);
+    responder(true,"Não foi possível consultarmos nosso banco de dados!","notificacaoErrorEditora");
+  }
+
+   
+
+?>

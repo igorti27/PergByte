@@ -4,7 +4,9 @@ function validarDadosGeral($dado){
 
    $dado = trim($dado);
    $dado = stripslashes($dado);
-   $dado = htmlspecialchars($dado);
+   $dado = htmlspecialchars($dado, ENT_QUOTES,"UTF-8"); 
+   // ENT_QUOTES -> ' 
+   // Permite o escape de '
         
    return $dado;
 
@@ -176,6 +178,48 @@ function responder($error, $msg, $campo){
       
       echo json_encode(["error" => $error, "msg" => $msg, "campo" => $campo], JSON_UNESCAPED_UNICODE);
       die();
+
+}
+
+function opcoesSecao($conexao,$entidade){
+
+      $opcoes = "";
+
+      $sqlOpcoes = "SELECT id, nome FROM secao";
+
+      $stmt = mysqli_prepare($conexao, $sqlOpcoes);
+
+      if(!$stmt){
+         responder(true,"Não foi possível preparar a consulta das opções!","notificacaoError$entidade");
+      }
+
+     $preparacao = mysqli_stmt_execute($stmt);
+
+     if($preparacao){
+
+        $resultado = mysqli_stmt_get_result($stmt);
+
+        if(mysqli_num_rows($resultado) > 0){
+
+             while($tupla = mysqli_fetch_assoc($resultado)){
+
+                $id = criptografar($tupla["id"]);
+                $nome = $tupla["nome"];
+
+                $opcoes .= "<option value='$id'>$nome</option>";
+
+             }
+
+        }else{
+           $opcoes = "<option value=' ' selected disabled>Nenhuma opção disponível</option>";
+        }
+
+        mysqli_stmt_close($stmt);
+        return $opcoes;
+        
+     }else{
+        responder(true,"Não foi possível preparar as opções das seções","notificacaoError$entidade");
+     }
 
 }
 

@@ -154,7 +154,7 @@
               >
                 Cancelar
               </button>
-              <button type="button" class="btn btn-primary">
+              <button type="button" class="btn btn-primary" id="btnCadastroEditora">
                 Cadastrar Editora
               </button>
             </div>
