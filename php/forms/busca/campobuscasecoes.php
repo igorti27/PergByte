@@ -17,7 +17,7 @@ if($_SERVER["REQUEST_METHOD"] !== "POST"){
 $nomeSecao = isset($_POST["pesquisaSecoes"]) ? trim($_POST["pesquisaSecoes"]) : null; //Se exite remove os espaços laterais, senão é null
 
 
-//Validação do campo de busca por Autor
+//Validação do campo de busca por Seções
 if(empty($nomeSecao)) {
      responder(true,"Nome da Seção é obrigatória!","notificacaoErrorSecao");
 }else{

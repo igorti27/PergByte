@@ -51,9 +51,7 @@
 
 
       <div id="respostas" class="d-flex flex-column gap-3 w-100">
-           
-            
-      
+         
         
       </div>
 

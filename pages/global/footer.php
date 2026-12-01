@@ -6,7 +6,6 @@
      <script src="/pergByte/js/jsGlobal/atualizarTemas.js"></script>
      <script src="/pergByte/js/jsGlobal/impedirpropagacaoeventos.js"></script>
      <script src="/pergByte/js/login.js"></script>
-     <script src="/pergByte/js/logout.js"></script>
 
      <?php 
         if($_SESSION["usuario"]["perfil"] == "bibliotecarioAdministrador" || $_SESSION["usuario"]["perfil"] == "bibliotecarioComum"){

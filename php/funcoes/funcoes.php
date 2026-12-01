@@ -5,8 +5,7 @@ function validarDadosGeral($dado){
    $dado = trim($dado);
    $dado = stripslashes($dado);
    $dado = htmlspecialchars($dado, ENT_QUOTES,"UTF-8"); 
-   // ENT_QUOTES -> ' 
-   // Permite o escape de '
+   // ENT_QUOTES -> Permite o escape de '
         
    return $dado;
 
@@ -175,7 +174,7 @@ function validarNome($dado){
 }
 
 function responder($error, $msg, $campo){
-      
+    
       echo json_encode(["error" => $error, "msg" => $msg, "campo" => $campo], JSON_UNESCAPED_UNICODE);
       die();
 
