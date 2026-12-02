@@ -80,7 +80,10 @@ function cadastrar(event) {
       formulario.reset();
       const botaoLogin = document.querySelectorAll(".aba")[0];
       trocarFormulario("login", botaoLogin);
-      mostrarMensagem(res.msg || "Cadastro realizado. Agora faça seu login.", "sucesso");
+      mostrarMensagem(
+        res.msg || "Cadastro realizado. Agora faça seu login.",
+        "sucesso"
+      );
     },
     "json"
   ).fail(function () {
@@ -176,7 +179,10 @@ function alterarSenha(event) {
       formulario.reset();
       const botaoLogin = document.querySelectorAll(".aba")[0];
       trocarFormulario("login", botaoLogin);
-      mostrarMensagem(res.msg || "Senha alterada. Você já pode entrar.", "sucesso");
+      mostrarMensagem(
+        res.msg || "Senha alterada. Você já pode entrar.",
+        "sucesso"
+      );
     },
     "json"
   ).fail(function () {
