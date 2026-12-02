@@ -1,0 +1,30 @@
+.status-circulo {
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+    border-radius: 50%;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.status-circulo-vermelho {
+    background-color: #dc3545;
+}
+
+.status-circulo-verde {
+    background-color: #198754;
+}
+
+.status-circulo-amarelo {
+    background-color: #ffc107;
+}
+
+.status-circulo-neutro {
+    background-color: #6c757d;
+}
+
+.status-badge-linha {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
