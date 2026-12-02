@@ -4,6 +4,7 @@ header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/bdphp/conecta_bd.php';
 require_once __DIR__ . '/funcoes/funcoes.php';
 
+
 function respAuth(bool $ok, string $msg, $data = null): void {
     echo json_encode(['ok' => $ok, 'msg' => $msg, 'data' => $data], JSON_UNESCAPED_UNICODE);
     exit;
@@ -123,5 +124,84 @@ if ($acao === 'recuperar_senha') {
 
     respAuth(true, 'Senha alterada com sucesso.');
 }
+if ($acao === 'cadastrar') {
+    $nome = trim((string)($_POST['nome'] ?? ''));
+    $email = trim((string)($_POST['email'] ?? ''));
+    $senha = (string)($_POST['senha'] ?? '');
+    $confirmarSenha = (string)($_POST['confirmar_senha'] ?? $senha);
+    $perfilSolicitado = trim((string)($_POST['perfil'] ?? 'leitor'));
 
+    if ($nome === '') {
+        respAuth(false, 'Informe o nome completo.');
+    }
+
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        respAuth(false, 'Informe um e-mail válido.');
+    }
+
+    if ($senha === '' || $senha !== $confirmarSenha) {
+        respAuth(false, 'A senha e a confirmação devem ser iguais.');
+    }
+
+    if (!senhaValidaRN002($senha)) {
+        respAuth(false, 'A senha deve ter de 6 a 10 caracteres, com 1 letra maiúscula, 1 minúscula, 1 número e 1 caractere especial.');
+    }
+
+    $chk = $conexao->prepare("SELECT id FROM pessoa WHERE email = ? LIMIT 1");
+    $chk->bind_param('s', $email);
+    $chk->execute();
+    if ($chk->get_result()->fetch_assoc()) {
+        respAuth(false, 'Já existe uma conta cadastrada com esse e-mail.');
+    }
+
+    $hash = password_hash($senha, PASSWORD_DEFAULT);
+    $conexao->begin_transaction();
+
+    try {
+        $insPessoa = $conexao->prepare("INSERT INTO pessoa (nome, email, senha) VALUES (?, ?, ?)");
+        $insPessoa->bind_param('sss', $nome, $email, $hash);
+        if (!$insPessoa->execute()) {
+            throw new Exception('Erro ao criar pessoa.');
+        }
+
+        $pessoaId = (int)$conexao->insert_id;
+
+        if ($perfilSolicitado === 'bibliotecario') {
+            $insBib = $conexao->prepare("INSERT INTO bibliotecario (pessoa_id, admin, dataIngresso) VALUES (?, 0, CURDATE())");
+            $insBib->bind_param('i', $pessoaId);
+            if (!$insBib->execute()) {
+                throw new Exception('Erro ao criar bibliotecário.');
+            }
+            $perfilFinal = 'bibliotecario';
+            $leitorId = null;
+            $bibId = (int)$conexao->insert_id;
+        } else {
+            $insLeitor = $conexao->prepare("INSERT INTO leitor (pessoa_id) VALUES (?)");
+            $insLeitor->bind_param('i', $pessoaId);
+            if (!$insLeitor->execute()) {
+                throw new Exception('Erro ao criar leitor.');
+            }
+            $perfilFinal = 'leitor';
+            $leitorId = (int)$conexao->insert_id;
+            $bibId = null;
+        }
+
+        $conexao->commit();
+
+        $_SESSION['usuario_id'] = $pessoaId;
+        $_SESSION['nome'] = $nome;
+        $_SESSION['email'] = $email;
+        $_SESSION['perfil'] = $perfilFinal;
+        $_SESSION['leitor_id'] = $leitorId;
+        $_SESSION['bibliotecario_id'] = $bibId;
+
+        respAuth(true, 'Conta cadastrada com sucesso.', [
+            'redirect' => '../index.php',
+            'perfil' => $perfilFinal
+        ]);
+    } catch (Throwable $e) {
+        $conexao->rollback();
+        respAuth(false, 'Não foi possível concluir o cadastro.');
+    }
+}
 respAuth(false, 'Ação inválida.');
