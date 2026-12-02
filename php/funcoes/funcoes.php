@@ -120,7 +120,7 @@ function validarSenha($senha){
    $caracterEsp = preg_match('/[W_]/',$senha);
 
    if($tamanho == true && $numero == true && $letraMai == true && $letraMin == true && $caracterEsp == true){
-       return $senha; 
+       return true; 
    }else{
       return false;
    }

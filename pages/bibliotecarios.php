@@ -117,12 +117,6 @@
 
                 </div>
 
-                <div class="col-10 d-flex flex-column gap-2">
-                   <label for="dataEgressoCadastroBibliotecario" class="form-label">Data Egresso:</label>
-                   <input type="date" class="form-control" id="dataEgressoCadastroBibliotecario" name="dataAdmissaoCadastroBibliotecario"> 
-                   <span id="notificacaoErrorDataEgressoBibliotecario" class="text-danger"></span>
-
-                </div>
 
                 <div class="col-10 d-flex flex-column gap-2">
                    <label for="imagemCadastroBibliotecario" class="form-label">Imagem de Perfil:</label>
@@ -137,8 +131,8 @@
 
                 </div>
                 <div class="col-8 d-flex flex-column gap-2">
-                   <label for="confirmarSenhaCadastroBibliotecario" class="form-label">Confirmar Senha:</label>
-                   <input type="password" class="form-control" id="confirmarSenhaCadastroBibliotecario" name="confirmarSenha" >
+                   <label for="confirmacaoSenhaCadastroBibliotecario" class="form-label">Confirmar Senha:</label>
+                   <input type="password" class="form-control" id="confirmacaoSenhaCadastroBibliotecario" name="confirmacaoSenhaCadastroBibliotecario" >
                    <span id="notificacaoErrorConfirmacaoSenhaBibliotecario" class="text-danger"></span>
 
                 </div>
@@ -150,8 +144,8 @@
                   </div>
 
                   <div class="input-group d-flex flex-row gap-2">
-                    <input type="radio" id="cargoAdminEdicaoCadastro" name="cargo" value="comum">
-                    <label for="cargoAdminEdicao" id="labelCargoAdminCadastro">Administrador</label>
+                    <input type="radio" id="cargoAdminEdicaoCadastro" name="cargo" value="administrador">
+                    <label for="cargoAdminEdicaoCadastro" id="labelCargoAdminCadastro">Administrador</label>
                   </div>
                 <span id="notificacaoErrorCargoBibliotecario" class="text-danger"></span>
                 </div>

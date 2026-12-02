@@ -87,7 +87,6 @@ $(document).ready(function(){
                         senhaCadastroBibliotecario: $('#senhaCadastroBibliotecario').val(),
                         confirmacaoSenhaCadastroBibliotecario: $('#confirmacaoSenhaCadastroBibliotecario').val(),
                         dataAdmissaoCadastroBibliotecario: $("#dataAdmissaoCadastroBibliotecario").val(),
-                        dataEgressoCadastroBibliotecario: $("#dataEgressoCadastroBibliotecario").val(),
                         cargoCadastroBibliotecario: $("input[name='cargo']:checked").val() || "",
 
                         //Imagem
@@ -106,7 +105,6 @@ $(document).ready(function(){
                          $("#notificacaoErrorSenhaBibliotecario").text("");
                          $("#notificacaoErrorConfirmacaoSenhaBibliotecario").text("");
                          $("#notificacaoErrorDataAdmissaoBibliotecario").text("");
-                         $("#notificacaoErrorDataEgressoBibliotecario").text("");
                          $("#notificacaoErrorImagemBibliotecario").text("");
                          $("#notificacaoErrorCargoBibliotecario").text("");
                          
@@ -155,10 +153,6 @@ $(document).ready(function(){
                                 $("#notificacaoErrorDataAdmissaoBibliotecario").text(resposta.msg);
                              }
 
-                             if(resposta.campo == "notificacaoErrorDataEgressoBibliotecario"){
-                                $("#notificacaoErrorDataEgressoBibliotecario").text(resposta.msg);
-
-                             }
                              if(resposta.campo == "notificacaoErrorCargoBibliotecario"){
                                 $("#notificacaoErrorCargoBibliotecario").text(resposta.msg);
                              }
@@ -186,8 +180,7 @@ $(document).ready(function(){
                             $("#senhaCadastroBibliotecario").val("");
                             $("#confirmacaoSenhaCadastroBibliotecario").val("");
                             $("#dataAdmissaoCadastroBibliotecario").val("");
-                            $("#dataEgressoCadastroBibliotecario").val("");
-                            $("input[name='cargo']").prop("disabled",true);
+                            $("input[name='cargo']").prop("checked",false);
                             //Imagem
 
                              Toastify({
