@@ -1,0 +1,50 @@
+.pesquisa-livros-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+}
+
+.livro-card-resumo {
+    border: 1px solid #dee2e6;
+    border-radius: 10px;
+    padding: 16px;
+    background: #fff;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.livro-card-resumo:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+.livro-detalhes-box {
+    border: 1px solid #dee2e6;
+    border-radius: 12px;
+    padding: 20px;
+    background: #fff;
+    margin-top: 20px;
+}
+
+.exemplar-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+    margin-bottom: 8px;
+}
+
+.exemplar-status-dot {
+    width: 14px;
+    height: 14px;
+    min-width: 14px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.exemplar-dot-emprestado { background-color: #dc3545; }
+.exemplar-dot-disponivel { background-color: #198754; }
+.exemplar-dot-descartado { background-color: #fd7e14; }
