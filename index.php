@@ -1,12 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>PergByte</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65"
+      crossorigin="anonymous"
+    />
+    <link rel="stylesheet" href="css/index.css" />
   </head>
-   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
-   <link rel="stylesheet" href="css/index.css" />
   <body>
     <main class="pagina">
       <section class="lateral">
@@ -143,6 +148,14 @@
             <button
               class="aba"
               type="button"
+              onclick="trocarFormulario('cadastro', this)"
+            >
+              Cadastrar
+            </button>
+
+            <button
+              class="aba"
+              type="button"
               onclick="trocarFormulario('recuperacao', this)"
             >
               Esqueci a senha
@@ -155,7 +168,7 @@
               <p>Use uma conta cadastrada para entrar.</p>
             </div>
 
-            <form action="php/login.php" method="POST" onsubmit="entrar(event)">
+            <form action="php/auth.php" method="POST" onsubmit="entrar(event)">
               <label>
                 E-mail
 
@@ -185,6 +198,67 @@
             </form>
           </section>
 
+          <section id="cadastro" class="formulario">
+            <div class="titulo">
+              <h2>Criar conta</h2>
+              <p>Cadastre seus dados para acessar o sistema.</p>
+            </div>
+
+            <form action="php/auth.php" method="POST" onsubmit="cadastrar(event)">
+              <label>
+                Nome completo
+
+                <input
+                  name="nome"
+                  type="text"
+                  placeholder="Seu nome completo"
+                  required
+                />
+              </label>
+
+              <label>
+                E-mail
+
+                <input
+                  name="email"
+                  type="email"
+                  placeholder="seuemail@exemplo.com"
+                  autocomplete="email"
+                  required
+                />
+              </label>
+
+              <label>
+                Senha
+
+                <input
+                  name="senha"
+                  type="password"
+                  placeholder="6 a 10 caracteres (ex.: Teste@1)"
+                  minlength="6"
+                  maxlength="10"
+                  autocomplete="new-password"
+                  required
+                />
+              </label>
+
+              <label>
+                Confirmar senha
+
+                <input
+                  name="confirmacao"
+                  type="password"
+                  placeholder="Digite a senha novamente"
+                  minlength="6"
+                  maxlength="10"
+                  autocomplete="new-password"
+                  required
+                />
+              </label>
+
+              <button class="principal" type="submit">Cadastrar</button>
+            </form>
+          </section>
 
           <section id="recuperacao" class="formulario">
             <div class="titulo">
@@ -192,7 +266,7 @@
               <p>Informe seu e-mail e escolha uma nova senha.</p>
             </div>
 
-            <form action="#" method="post" onsubmit="alterarSenha(event)">
+            <form action="php/auth.php" method="POST" onsubmit="alterarSenha(event)">
               <label>
                 E-mail cadastrado
 
@@ -211,7 +285,7 @@
                 <input
                   name="senha"
                   type="password"
-                  placeholder="Mínimo de 6 caracteres"
+                  placeholder="6 a 10 caracteres (ex.: Teste@1)"
                   minlength="6"
                   maxlength="10"
                   autocomplete="new-password"
@@ -241,7 +315,13 @@
         </div>
       </section>
     </main>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-kenU1KFdBIe4zVF0s0G1M5b4hcpxyD9F7jL+jjXkk+Q2h455rYXK/7HAuoJl+0I4"
+      crossorigin="anonymous"
+    ></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="js/login.js"></script>
   </body>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-kenU1KFdBIe4zVF0s0G1M5b4hcpxyD9F7jL+jjXkk+Q2h455rYXK/7HAuoJl+0I4" crossorigin="anonymous"></script>
-  <script src="js/login.js"></script>
 </html>

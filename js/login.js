@@ -1,27 +1,17 @@
-const CHAVE_CONTAS = "pergByteContas";
 const CHAVE_SESSAO = "pergByteSessao";
-
-function buscarContas() {
-  try {
-    return JSON.parse(localStorage.getItem(CHAVE_CONTAS) || "[]");
-  } catch {
-    return [];
-  }
-}
-
-function salvarContas(contas) {
-  localStorage.setItem(CHAVE_CONTAS, JSON.stringify(contas));
-}
+const URL_AUTH = "php/auth.php";
 
 function mostrarMensagem(texto, tipo) {
   const mensagem = document.getElementById("mensagem");
+  if (!mensagem) return;
 
   mensagem.textContent = texto;
-  mensagem.className = tipo;
+  mensagem.className = tipo || "";
 }
 
 function limparMensagem() {
   const mensagem = document.getElementById("mensagem");
+  if (!mensagem) return;
 
   mensagem.textContent = "";
   mensagem.className = "";
@@ -36,8 +26,9 @@ function trocarFormulario(id, botao) {
     aba.classList.remove("ativa");
   });
 
-  document.getElementById(id).classList.add("ativo");
-  botao.classList.add("ativa");
+  const alvo = document.getElementById(id);
+  if (alvo) alvo.classList.add("ativo");
+  if (botao) botao.classList.add("ativa");
 
   limparMensagem();
 }
@@ -46,7 +37,6 @@ function cadastrar(event) {
   event.preventDefault();
 
   const formulario = event.target;
-
   const nome = formulario.nome.value.trim();
   const email = formulario.email.value.trim().toLowerCase();
   const senha = formulario.senha.value;
@@ -54,133 +44,148 @@ function cadastrar(event) {
 
   if (nome.length < 3) {
     mostrarMensagem("Digite seu nome completo.", "erro");
-
     return;
   }
 
   if (senha.length < 6) {
     mostrarMensagem("A senha precisa ter pelo menos 6 caracteres.", "erro");
-
     return;
   }
 
   if (senha !== confirmacao) {
     mostrarMensagem("A senha e a confirmação não são iguais.", "erro");
-
     return;
   }
 
-  const contas = buscarContas();
+  $.post(
+    URL_AUTH,
+    {
+      acao: "cadastrar",
+      nome: nome,
+      email: email,
+      senha: senha,
+      confirmar_senha: confirmacao,
+    },
+    function (res) {
+      if (!res) {
+        mostrarMensagem("Resposta inválida do servidor.", "erro");
+        return;
+      }
 
-  const emailJaCadastrado = contas.some(function (conta) {
-    return conta.email === email;
+      if (!res.ok) {
+        mostrarMensagem(res.msg || "Não foi possível cadastrar.", "erro");
+        return;
+      }
+
+      formulario.reset();
+      const botaoLogin = document.querySelectorAll(".aba")[0];
+      trocarFormulario("login", botaoLogin);
+      mostrarMensagem(
+        res.msg || "Cadastro realizado. Agora faça seu login.",
+        "sucesso"
+      );
+    },
+    "json"
+  ).fail(function () {
+    mostrarMensagem("Erro ao conectar com o servidor.", "erro");
   });
-
-  if (emailJaCadastrado) {
-    mostrarMensagem("Esse e-mail já está cadastrado.", "erro");
-
-    return;
-  }
-
-  contas.push({
-    nome: nome,
-    email: email,
-    senha: senha,
-  });
-
-  salvarContas(contas);
-  formulario.reset();
-
-  const botaoLogin = document.querySelectorAll(".aba")[0];
-
-  trocarFormulario("login", botaoLogin);
-
-  mostrarMensagem("Cadastro realizado. Agora faça seu login.", "sucesso");
 }
 
 function entrar(event) {
   event.preventDefault();
 
   const formulario = event.target;
-
   const email = formulario.email.value.trim().toLowerCase();
   const senha = formulario.senha.value;
 
-  const contaEncontrada = buscarContas().find(function (conta) {
-    return conta.email === email;
+  $.post(
+    URL_AUTH,
+    {
+      acao: "login",
+      email: email,
+      senha: senha,
+    },
+    function (res) {
+      if (!res) {
+        mostrarMensagem("Resposta inválida do servidor.", "erro");
+        return;
+      }
+
+      if (!res.ok) {
+        mostrarMensagem(res.msg || "E-mail ou senha incorretos.", "erro");
+        return;
+      }
+
+      localStorage.setItem(
+        CHAVE_SESSAO,
+        JSON.stringify({
+          email: email,
+          perfil: res.data && res.data.perfil ? res.data.perfil : "leitor",
+        })
+      );
+
+      mostrarMensagem(res.msg || "Login realizado com sucesso.", "sucesso");
+
+      const destino =
+        res.data && res.data.redirect ? res.data.redirect : "emprestimos.html";
+
+      setTimeout(function () {
+        window.location.href = destino;
+      }, 700);
+    },
+    "json"
+  ).fail(function () {
+    mostrarMensagem("Erro ao conectar com o servidor.", "erro");
   });
-
-  if (!contaEncontrada) {
-    mostrarMensagem("Não existe uma conta cadastrada com esse e-mail.", "erro");
-
-    return;
-  }
-
-  if (contaEncontrada.senha !== senha) {
-    mostrarMensagem("Senha incorreta. Tente novamente.", "erro");
-
-    return;
-  }
-
-  localStorage.setItem(
-    CHAVE_SESSAO,
-    JSON.stringify({
-      nome: contaEncontrada.nome,
-      email: contaEncontrada.email,
-    }),
-  );
-
-  mostrarMensagem("Login realizado com sucesso.", "sucesso");
-
-  setTimeout(function () {
-    window.location.href = "emprestimos.html";
-  }, 700);
 }
 
 function alterarSenha(event) {
   event.preventDefault();
 
   const formulario = event.target;
-
   const email = formulario.email.value.trim().toLowerCase();
   const senha = formulario.senha.value;
   const confirmacao = formulario.confirmacao.value;
 
-  const contas = buscarContas();
-
-  const posicao = contas.findIndex(function (conta) {
-    return conta.email === email;
-  });
-
-  if (posicao === -1) {
-    mostrarMensagem("Não existe uma conta cadastrada com esse e-mail.", "erro");
-
-    return;
-  }
-
   if (senha.length < 6) {
-    mostrarMensagem(
-      "A nova senha precisa ter pelo menos 6 caracteres.",
-      "erro",
-    );
-
+    mostrarMensagem("A nova senha precisa ter pelo menos 6 caracteres.", "erro");
     return;
   }
 
   if (senha !== confirmacao) {
     mostrarMensagem("A nova senha e a confirmação não são iguais.", "erro");
-
     return;
   }
 
-  contas[posicao].senha = senha;
+  $.post(
+    URL_AUTH,
+    {
+      acao: "recuperar_senha",
+      email: email,
+      nova_senha: senha,
+      confirmar_senha: confirmacao,
+    },
+    function (res) {
+      if (!res) {
+        mostrarMensagem("Resposta inválida do servidor.", "erro");
+        return;
+      }
 
-  salvarContas(contas);
-  formulario.reset();
+      if (!res.ok) {
+        mostrarMensagem(res.msg || "Não foi possível alterar a senha.", "erro");
+        return;
+      }
 
-  const botaoLogin = document.querySelectorAll(".aba")[0];
-
-  trocarFormulario("login", botaoLogin);
-
-  mostrarMensagem("Senha alterada. Você já pode entrar.", "sucesso");
+      formulario.reset();
+      const botaoLogin = document.querySelectorAll(".aba")[0];
+      trocarFormulario("login", botaoLogin);
+      mostrarMensagem(
+        res.msg || "Senha alterada. Você já pode entrar.",
+        "sucesso"
+      );
+    },
+    "json"
+  ).fail(function () {
+    mostrarMensagem("Erro ao conectar com o servidor.", "erro");
+  });
 }
