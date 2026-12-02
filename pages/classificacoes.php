@@ -80,17 +80,23 @@
                 id="formularioCadastroClassificacao"
               >
                <div class="row g-3">
-                 <div class="col-4">
+                 <div class="col-7 d-flex flex-column gap-2">
                     <label for="numeroCadastroClassificacao" class="form-label">Num. Classificação:</label>
-                    <input type="text" class="form-control" id="numeroCadastroClassificacao" name="numeroCadastroClassificacao" required>
+                    <input type="text" class="form-control" id="codigoCDDCadastroClassificacao" name="numeroCadastroClassificacao">
+                    <span id="notificacaoErrorcodigoCDDClassificacao" class="text-danger notificacoesErrorClassificacao"></span>
+
                   </div>
-                  <div class="col-12">
+                  <div class="col-12 d-flex flex-column gap-2">
                     <label for="nomeCadastroClassificacao" class="form-label">Nome:</label>
-                    <input type="text" class="form-control" id="nomeCadastroClassificacao" name="nomeCadastroClassificacao" required>
+                    <input type="text" class="form-control" id="nomeCadastroClassificacao" name="nomeCadastroClassificacao">
+                    <span id="notificacaoErrorNomeClassificacao" class="text-danger notificacoesErrorClassificacao"></span>
+
                   </div>
-                   <div class="col-12 d-flex flex-column">
+                   <div class="col-12 d-flex flex-column gap-2">
                     <label for="descricaoCadastroClassificacao" class="form-label">Descricao:</label>
-                    <textarea id="descricaoCadastroClassificao" name="cadastroDescricaoClassificacao" rows="7" cols="7"></textarea>
+                    <textarea id="descricaoCadastroClassificacao" name="cadastroDescricaoClassificacao" rows="7" cols="7"></textarea>
+                    <span id="notificacaoErrorDescricaoCadastroClassificacao" class="text-danger notificacoesErrorClassificacao"></span>
+
                   </div>
                </div>
               </form>
@@ -103,7 +109,7 @@
               >
                 Cancelar
               </button>
-              <button type="button" class="btn btn-primary">
+              <button type="button" class="btn btn-primary" id="btnCadastroClassificacao">
                 Cadastrar Classificação
               </button>
             </div>

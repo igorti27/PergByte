@@ -433,20 +433,27 @@ function gerenciarEmprestimos(){ // Pronta e transformado v v
               ></button>
             </div>
             <div class="modal-body d-flex flex-column gap-2">
+            
               <p class="mb-0 text-muted"><strong>Empréstimo:</strong> 00001</p>
+
               <p class="mb-0 text-muted">
                 <strong>Data de realização:</strong> 00/00/0000
               </p>
+
               <p class="mb-0 text-muted">
                 <strong>Previsão de entrega:</strong> 00/00/0000
               </p>
+
               <p class="mb-0 text-muted">
                 <strong>Data de entrega:</strong>00/00/0000
               </p>
+
               <p class="mb-0 text-muted"><strong>Leitor:</strong> XXXXXXXXX</p>
+
               <p class="mb-0 text-muted">
                 <strong>CPF do Leitor:</strong>XXXXXXXXXXXX
               </p>
+
             </div>
             <div class="modal-footer">
               <button

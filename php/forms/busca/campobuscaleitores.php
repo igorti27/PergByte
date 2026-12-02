@@ -1,5 +1,7 @@
 <?php
 
+use Vtiful\Kernel\Format;
+
  session_start();
 
 include_once "../../bdphp/conecta_bd.php" ;
@@ -85,13 +87,18 @@ if(empty($nomeLeitor)) {
               $email = validarDadosGeral($tupla["email"]);
               $cpf = validarDadosGeral($tupla["cpf"]);
               $imagem = $tupla["imagem"];
-              $dataNascimento = validarDadosGeral($tupla[$dataNascimento]);
+
+              $dataNascimento = validarDadosGeral($tupla["dataNascimento"]);
+
+              $dataNascimento1 = date_create($dataNascimento);
+              $dataNascimento1 = date_format($dataNascimento1,'d/m/Y');
+
               $senhaLogin = $tupla["senhaLogin"];
 
              
 
              if (empty($imagem) || $imagem == null) {
-                 $imagem= "../images/imgsusuario/usuariogenerico.jpeg";
+                 $imagem= "/pergByte/images/imgsusuarios/usuariogenerico.jpeg";
              }
 
               $informacao = "informacaoLeitor" . (string)$idcriptografado;
@@ -117,9 +124,11 @@ if(empty($nomeLeitor)) {
               $nomeformedicao = "nomeLeitorEdicao" . (string)$idcriptografado;
               $emailformedicao = "emailLeitorEdicao" . (string)$idcriptografado;
               $cpfformedicao = "cpfLeitorEdicao" . (string)$idcriptografado;
-              $imagemform = "imagemLeitorEdicao" . (string)$idcriptografado;
+              $imagemformedicao = "imagemLeitorEdicao" . (string)$idcriptografado;
+              $novaimagemgformedicao = "novaimagemLeitorEdicao" . (string)$idcriptografado;
               $dataNascimentoformedicao = "dataNascimentoLeitorEdicao" . (string)$idcriptografado;
               $senhaLoginformedicao ="senhaLoginLeitorEdicao" . (string)$idcriptografado;
+              $confirmacaosenhaformedicao = "confirmacaoSenhaEdicao" . (string)$idcriptografado;
 
               $resultadoPesquisa = "resultadoPesquisaLeitor" . (string)$idcriptografado;
 
@@ -147,7 +156,7 @@ if(empty($nomeLeitor)) {
               <p class='mb-0 text-muted text-break' id='$nomeCardinfo'><strong>Leitor:</strong>$nome</p>
 
               <p class='mb-0 text-muted text-break' id='$dataNascimentoCardinfo'>
-                <strong>Data de Nascimento:</strong> $dataNascimento
+                <strong>Data de Nascimento:</strong> $dataNascimento1
               </p>
 
               <p class='mb-0 text-muted text-break' id='$emailCardinfo'>
@@ -194,7 +203,7 @@ if(empty($nomeLeitor)) {
               <p class='mb-0 text-muted text-break' id='$nomeCardExclusao'><strong>Leitor:</strong>$nome</p>
 
               <p class='mb-0 text-muted text-break' id='$dataNascimentoCardExclusao'>
-                <strong>Data de Nascimento:</strong>$dataNascimento
+                <strong>Data de Nascimento:</strong>$dataNascimento1
               </p>
 
               <p class='mb-0 text-muted text-break' id='$emailCardExclusao'>
@@ -240,34 +249,34 @@ if(empty($nomeLeitor)) {
                 target='_self'
                 method='post'
                 enctype='multipart/form-data'
-                id='formularioEdicaoLeitor'
+                id='$formularioEdicao'
                 class='d-flex flex-column align-items-center gap-3'
               >
 
               <div class='row g-3'>
                   <div class='col-12'>
-                    <label for='nomeEdicaoLeitor' class='form-label'>Nome:</label>
-                    <input type='text' value='$nome' class='form-control' id='nomeEdicaoLeitor' name='nomeEdicaoLeitor' required>
+                    <label for='$nomeformedicao' class='form-label'>Nome:</label>
+                    <input type='text' value='$nome' class='form-control' id='$nomeformedicao' name='nomeEdicaoLeitor' required>
                     <span id='notificacaoErrorEdicaoNomeLeitor$idcriptografado' class='text-danger notificacoesErrorLeitor'></span>
                   </div>
 
                  <div class='col-12'>
-                    <label for='emailEdicaoLeitor' class='form-label'>E-mail:</label>
-                    <input type='email' value='$email' class='form-control' id='emailEdicaoLeitor' name='emailEdicaoLeitor' required>
+                    <label for='$emailformedicao' class='form-label'>E-mail:</label>
+                    <input type='email' value='$email' class='form-control' id='$emailformedicao' name='emailEdicaoLeitor' required>
                     <span id='notificacaoErrorEdicaoEmailLeitor$idcriptografado' class='text-danger notificacoesErrorLeitor'></span>
                  </div>
 
                  <div class='col-7'>
-                   <label for='dataNascimentoEdicaoLeitor' class='form-label'>Data de Nascimento:</label>
-                   <input type='date'value='$dataNascimento' class='form-control' id='dataNascimentoEdicaoLeitor' name='dataNascimentoEdicaoLeitor' required>
+                   <label for='$dataNascimentoformedicao' class='form-label'>Data de Nascimento:</label>
+                   <input type='date'value='$dataNascimento' class='form-control' id='$dataNascimentoformedicao' name='dataNascimentoEdicaoLeitor' required>
                    <span id='notificacaoErrorEdicaoDataNascimentoLeitor$idcriptografado' class='text-danger notificacoesErrorLeitor'></span>
                  </div>
 
                  <div class='col-8'>
-                  <label for='cpfEdicaoLeitor' class='form-label'>CPF:</label>
+                  <label for='$cpfformedicao' class='form-label'>CPF:</label>
                   <input type='text'
                      class='form-control'
-                     id='cpfEdicaoLeitor'
+                     id='$cpfformedicao'
                      name='cpfEdicaoLeitor'
                      value='$cpf'
                      placeholder='000.000.000-00'
@@ -278,36 +287,36 @@ if(empty($nomeLeitor)) {
 
                  <div class='col-10 d-flex flex-column gap-2'>
 
-                   <label for='imagemEdicaoLeitor' class='form-label'>Imagem de Perfil:</label>
+                   <label for='$imagemformedicao' class='form-label'>Imagem de Perfil:</label>
                    
                   
                       <img
-                        id='imagemAtualLeitor'
-                        src='../images/imgsusuarios/usuariogenerico.jpeg'
+                        id='$imagemformedicao'
+                        src='$imagem'
                         alt='Foto Usuário'
                         style='width: 8em; height: 8em; object-fit: cover; object-position: center;'
                       >
                  
                   
                    <p>Nova Imagem:</p>
-                   <input type='file' class='form-control' id='imagemEdicaoLeitor' name='imagemEdicaoLeitor'> 
+                   <input type='file' class='form-control' id='$novaimagemgformedicao' name='imagemEdicaoLeitor'> 
                   
                    <span id='notificacaoErrorEdicaoImagemLeitor$idcriptografado' class='text-danger notificacoesErrorLeitor'></span>
                  </div>
 
                  <div class='col-8 d-flex flex-column gap-2'>
-                  <label for='senhaEdicaoLeitor' class='form-label'>Senha:</label>
-                  <input type='password' value='$senhaLogin' class='form-control' id='senhaEdicaoLeitor' name='senhaEdicaoLeitor' required>
+                  <label for='$senhaLoginformedicao' class='form-label'>Senha:</label>
+                  <input type='password' value='$senhaLogin' class='form-control' id='$senhaLoginformedicao' name='senhaEdicaoLeitor' required>
                   <span id='notificacaoErrorEdicaoSenhaLeitor$idcriptografado' class='text-danger notificacoesErrorLeitor'></span>
                  </div>
 
                  <div class='col-8 d-flex flex-column gap-2'>
-                   <label for='confirmarSenhaEdicaoLeitor' class='form-label'>Confirmar Senha:</label>
-                   <input type='password' value='$senhaLogin' class='form-control' id='confirmarSenhaEdicaoLeitor' name='confirmarSenhaEdicaoLeitor' required>
+                   <label for='$confirmacaosenhaformedicao' class='form-label'>Confirmar Senha:</label>
+                   <input type='password' value='$senhaLogin' class='form-control' id='$confirmacaosenhaformedicao' name='confirmarSenhaEdicaoLeitor' required>
                    <span id='notificacaoErrorEdicaoConfirmacaoSenhaLeitor$idcriptografado' class='text-danger notificacoesErrorLeitor'></span>
                  </div>
 
-                 <span id='notificacaoErrorEdicaoIDLeitor$idcriptografado' class='text-danger notificacoesErrorLeitor'></span>
+                 <span id='notificacaoErrorEdicaoIdLeitor$idcriptografado' class='text-danger notificacoesErrorLeitor'></span>
 
 
                  <input type='hidden' name='idEdicaoLeitor' value= '$idcriptografado'>
@@ -348,7 +357,7 @@ if(empty($nomeLeitor)) {
                   <img
                     class='rounded-circle'
                     alt='Imagem Usuário'
-                    src='../images/imgsusuarios/$imagem'
+                    src='$imagem'
                     width='90'
                     height='90'
                     style='border: 3px solid #205bc7;'

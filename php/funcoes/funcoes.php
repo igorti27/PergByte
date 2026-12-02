@@ -174,6 +174,8 @@ function validarNome($dado){
 }
 
 function responder($error, $msg, $campo){
+
+      header('Content-Type: application/json; charset=utf-8');
     
       echo json_encode(["error" => $error, "msg" => $msg, "campo" => $campo], JSON_UNESCAPED_UNICODE);
       die();
@@ -221,6 +223,60 @@ function opcoesSecao($conexao,$entidade){
      }
 
 }
+// função pega no gitHub  @guisehnguisehn/gist:3276302
 
+function validar_cnpj($cnpj)
+{
+	$cnpj = preg_replace('/[^0-9]/', '', (string) $cnpj);
+	
+	// Valida tamanho
+	if (strlen($cnpj) != 14)
+		return false;
+
+	// Verifica se todos os digitos são iguais
+	if (preg_match('/(\d)\1{13}/', $cnpj))
+		return false;	
+
+	// Valida primeiro dígito verificador
+	for ($i = 0, $j = 5, $soma = 0; $i < 12; $i++)
+	{
+		$soma += $cnpj[$i] * $j;
+		$j = ($j == 2) ? 9 : $j - 1;
+	}
+
+	$resto = $soma % 11;
+
+	if ($cnpj[12] != ($resto < 2 ? 0 : 11 - $resto))
+		return false;
+
+	// Valida segundo dígito verificador
+	for ($i = 0, $j = 6, $soma = 0; $i < 13; $i++)
+	{
+		$soma += $cnpj[$i] * $j;
+		$j = ($j == 2) ? 9 : $j - 1;
+	}
+
+	$resto = $soma % 11;
+
+	return $cnpj[13] == ($resto < 2 ? 0 : 11 - $resto);
+}
+
+function validarCDD($cdd){
+
+      $cddLimpo = trim($cdd);
+
+    
+      // ^...$ -> Verificação do inicío ao fim
+      // d{3} -> Verifica se há exatos 3 dígitos
+      // () -> agrupamento e com ? deixa o que está dentro opcional . e números
+      // ? -> Torna o que está em parentese Opcional 
+
+      if(!preg_match("/^\d{3}(\.\d+)?$/u",$cddLimpo)){
+           return false;
+      }
+
+      return true;
+
+}
 
 ?>

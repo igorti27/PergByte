@@ -108,7 +108,7 @@
                       id='nacionalidadeCadastroAutor'
                       name='nacionalidadeCadastroAutor'
                     />
-                    <span id="notificacaoErrorNacionalidadeAutor" class="text-danger notificacoesErrorAutor"></span>
+                   <span id="notificacaoErrorNacionalidadeAutor" class="text-danger notificacoesErrorAutor"></span>
                   </div>
 
                   <div class='col-12 d-flex flex-column'>

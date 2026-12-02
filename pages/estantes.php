@@ -83,7 +83,7 @@
                 id="formularioCadastroEstante"
               >
                 <div class="row g-3">
-                  <div class="col-6">
+                  <div class="col-6 d-flex flex-column gap-2">
                     <label for="identificacaoCadastroEstante" class="form-label"
                       >Identificação:</label
                     >
@@ -92,10 +92,10 @@
                       class="form-control"
                       id="identificacaoCadastroEstante"
                       name="identificacaoCadastroEstante"
-                      required
                     />
+                   <span id="notificacaoErrorIdentificacaoEstante" class="text-danger"></span>
                   </div>
-                  <div class="col-12">
+                  <div class="col-12 d-flex flex-column gap-2">
                     <label for="localizacaoCadastroEstante" class="form-label"
                       >Localização:</label
                     >
@@ -104,10 +104,11 @@
                       class="form-control"
                       id="localizacaoCadastroEstante"
                       name="localizacaoCadastroEstante"
-                      required
                     />
+                    <span id="notificacaoErrorLocalizacaoEstante" class="text-danger"></span>
+
                   </div>
-                  <div class="col-10 d-flex flex-column">
+                  <div class="col-10 d-flex flex-column gap-2">
                     <label for="secaoCadastroEstante" class="form-label"
                       >Seção:</label
                     >
@@ -115,38 +116,69 @@
                       id="secaoCadastroEstante"
                       name="secaoCadastroEstante"
                     >
-                      <option value="ficacaoCientifica">
-                        Ficção Científica
-                      </option>
-                      <option value="filosofia">Filosofia</option>
-                      <option value="historica">Histórica</option>
-                      <option value="romance">Romance</option>
+                      <?php 
 
-                      <option value="fantasia">Fantasia</option>
+                       include_once "../php/bdphp/conecta_bd.php";
+                       include_once "../php/funcoes/funcoes.php";
+                      
+                       $opcoes = "";
 
-                      <option value="ficcaoCientifica">
-                        Ficção Científica
-                      </option>
+                       $sqlOpcoes = "SELECT id, nome FROM secao";
 
-                      <option value="terror">Terror</option>
+                       $stmt = mysqli_prepare($conexao, $sqlOpcoes);
 
-                      <option value="suspense">Suspense</option>
+      if(!$stmt){
+         
+          echo "<option value='' selected disabled>Nenhuma opção disponível</option>";
+      }
 
-                      <option value="poesia">Poesia</option>
+     $preparacao = mysqli_stmt_execute($stmt);
+
+     if($preparacao){
+
+        $resultado = mysqli_stmt_get_result($stmt);
+
+            if(mysqli_num_rows($resultado) > 0){
+
+              while($tupla = mysqli_fetch_assoc($resultado)){
+
+                $id = criptografar($tupla["id"]);
+                $nome = $tupla["nome"];
+
+                $opcoes .= "<option value='$id'>$nome</option>";
+
+              }
+
+              echo $opcoes;
+
+           }else{
+              echo "<option value='' selected disabled>Nenhuma opção disponível</option>";
+           }
+    }else{
+              echo "<option value='' selected disabled>Nenhuma opção disponível</option>";
+    }
+                      
+                  ?>
                     </select>
+
+                  <span id="notificacaoErrorSecaoEstante" class="text-danger"></span>
+
                   </div>
-                  <div class="col-12 d-flex flex-column">
+                  <div class="col-12 d-flex flex-column gap-2">
                     <label
-                      for="secaoDescricaoEstanteCadastro"
+                      for="descricaoCadastroEstante"
                       class="form-label"
                       >Descrição:</label
                     >
                     <textarea
-                      id="secaoDescricaoEstanteCadastro"
-                      name="secaoDescricaoEstanteCadastro"
+                      id="descricaoCadastroEstante"
+                      name="descricaoCadastroEstante"
                       rows="7"
                       cols="7"
                     ></textarea>
+
+                   <span id="notificacaoErrorDescricaoEstante" class="text-danger"></span>
+              
                   </div>
                 </div>
               </form>

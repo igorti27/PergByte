@@ -85,7 +85,7 @@
                 id="formularioCadastroEditora"
               >
                 <div class="row g-3">
-                  <div class="col-10">
+                  <div class="col-10 d-flex flex-column gap-2">
                     <label for="nomeCadastroEditora" class="form-label"
                       >Nome:</label
                     >
@@ -94,10 +94,10 @@
                       class="form-control"
                       id="nomeCadastroEditora"
                       name="nomeCadastroEditora"
-                      required
                     />
+                    <span id="notificacaoErrornomeEditora" class="text-danger"></span>
                   </div>
-                  <div class="col-6">
+                  <div class="col-8 d-flex flex-column gap-2">
                     <label for="cnpjCadastroEditora" class="form-label"
                       >CNPJ:</label
                     >
@@ -106,10 +106,10 @@
                       class="form-control"
                       id="cnpjCadastroEditora"
                       name="cnpjCadastroEditora"
-                      required
                     />
+                   <span id="notificacaoErrorcnpjEditora" class="text-danger"></span>
                   </div>
-                  <div class="col-8">
+                  <div class="col-8 d-flex flex-column gap-2">
                     <label for="telefoneCadastroEditora" class="form-label"
                       >Telefone:</label
                     >
@@ -117,11 +117,11 @@
                       type="text"
                       class="form-control"
                       id="telefoneCadastroEditora"
-                      name="telefoneCadastroEditora"
-                      required
+                      name="telefoneCadastroEditora"    
                     />
+                   <span id="notificacaoErrortelefoneEditora" class="text-danger"></span>
                   </div>
-                   <div class="col-10">
+                   <div class="col-10 d-flex flex-column gap-2">
                     <label for="emailCadastroEditora" class="form-label"
                       >Email:</label
                     >
@@ -129,19 +129,19 @@
                       type="text"
                       class="form-control"
                       id="emailCadastroEditora"
-                      name="emailCadastroEditora"
-                      required
+                      name="emailCadastroEditora" 
                     />
+                    <span id="notificacaoErroremailEditora" class="text-danger"></span>
                   </div>
-                  <div class="col-8">
+                  <div class="col-8 d-flex flex-column gap-2">
                    <label for="enderecoCadastroEditora" class="form-label">Endereço:</label>
                    <input
                      type="text"
                      class="form-control"
                      id="enderecoCadastroEditora"
                      name="enderecoCadastroEditora"
-                     required
                    >
+                  <span id="notificacaoErrorenderecoEditora" class="text-danger"></span>
                   </div>
                 </div>
               </form>

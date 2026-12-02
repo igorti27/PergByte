@@ -77,19 +77,22 @@
                 class="d-flex flex-column align-items-center gap-3"
               >
                 <div class="row g-3">
-                  <div class="col-12">
+                  <div class="col-12 d-flex flex-column gap-2">
                     <label for="nomeCadastroLeitor" class="form-label">Nome:</label>
-                    <input type="text" class="form-control" id="nomeCadastroLeitor" name="nomeCadastroLeitor" required>
+                    <input type="text" class="form-control" id="nomeCadastroLeitor" name="nomeCadastroLeitor" >
+                     <span id="notificacaoErrorNomeLeitor" class="text-danger"></span>
                   </div>
-                <div class="col-12">
+                <div class="col-12 d-flex flex-column gap-2">
                     <label for="emailCadastroLeitor" class="form-label">E-mail:</label>
-                    <input type="email" class="form-control" id="emailCadastroLeitor" name="emailCadastroLeitor" required>
+                    <input type="email" class="form-control" id="emailCadastroLeitor" name="emailCadastroLeitor" >
+                    <span id="notificacaoErrorEmailLeitor" class="text-danger"></span>
                 </div>
-                <div class="col-7">
+                <div class="col-7 d-flex flex-column gap-2">
                    <label for="dataNascimentoCadastroLeitor" class="form-label">Data de Nascimento:</label>
-                   <input type="date" class="form-control" id="dataNascimentoCadastroLeitor" name="dataNascimentoCadastroLeitor" required>
+                   <input type="date" class="form-control" id="dataNascimentoCadastroLeitor" name="dataNascimentoCadastroLeitor" >
+                   <span id="notificacaoErrorDataNascimentoLeitor" class="text-danger"></span>
                 </div>
-                <div class="col-8">
+                <div class="col-8 d-flex flex-column gap-2">
                   <label for="cpfCadastroLeitor" class="form-label">CPF:</label>
                   <input type="text"
                      class="form-control"
@@ -97,19 +100,23 @@
                      name="cpf"
                      placeholder="000.000.000-00"
                      maxlength="14"
-                     required>
+                  >
+                   <span id="notificacaoErrorCPFLeitor" class="text-danger"></span>
                 </div>
-                <div class="col-10">
+                <div class="col-10 d-flex flex-column gap-2">
                    <label for="imagemCadastroLeitor" class="form-label">Imagem de Perfil:</label>
                    <input type="file" class="form-control" id="imagemCadastroLeitor" name="imagemPerfilLeitorCadastro"> 
+                    <span id="notificacaoErrorImagemLeitor" class="text-danger"></span>
                 </div>
-                <div class="col-8">
+                <div class="col-8 d-flex flex-column gap-2">
                   <label for="senhaCadastroLeitor" class="form-label">Senha:</label>
-                  <input type="password" class="form-control" id="senhaCadastroLeitor" name="senha" required>
+                  <input type="password" class="form-control" id="senhaCadastroLeitor" name="senha">
+                  <span id="notificacaoErrorSenhaLeitor" class="text-danger"></span>
                 </div>
-                <div class="col-8">
-                   <label for="confirmarSenhaCadastroLeitor" class="form-label">Confirmar Senha:</label>
-                   <input type="password" class="form-control" id="confirmarSenhaCadastroLeitor" name="confirmarSenha" required>
+                <div class="col-8 d-flex flex-column gap-2">
+                   <label for="confirmacaoSenhaCadastroLeitor" class="form-label">Confirmar Senha:</label>
+                   <input type="password" class="form-control" id="confirmacaoSenhaCadastroLeitor" name="confirmarSenha">
+                   <span id="notificacaoErrorConfirmacaoSenhaLeitor" class="text-danger"></span>
                 </div>
               </div>
             </div>

@@ -93,8 +93,9 @@
                       class="form-control"
                       id="nomeCadastroSecao"
                       name="nomeCadastroSecao"
-                      required
+                      
                     />
+                   <span id="notificacaoErrorNomeSecao" class="text-danger"></span>
                   </div>
                   <div class="col-7 d-flex flex-column">
                     <label for="siglaCadastroSecao" class="form-label"
@@ -105,8 +106,9 @@
                       class="form-control"
                       id="siglaCadastroSecao"
                       name="siglaCadastroSecao"
-                      required
+                      
                     />
+                  <span id="notificacaoErrorSiglaSecao" class="text-danger"></span>
                   </div>
                   <div class="col-12 d-flex flex-column">
                     <label
@@ -120,6 +122,7 @@
                       rows="7"
                       cols="7"
                     ></textarea>
+                  <span id="notificacaoErrorDescricaoSecao" class="text-danger"></span>
                   </div>
                 </div>
               </form>

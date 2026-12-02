@@ -58,8 +58,7 @@ $(document).ready(function(){
                         
                     },
                     complete: function() {
-                        $('#spinner').toggleClass('d-none'); // esconde o spinner
-                        
+                        $('#spinner').toggleClass('d-none'); // esconde o spinner            
                     }
                 });
             });
@@ -72,8 +71,8 @@ $(document).ready(function(){
 
                 evento.preventDefault();
 
-                let botaoClickCadastroAutor = $(this); // Captura o modal que está associado ao botão
-                let modalCadastroAutor = botaoClickCadastroAutor.closest(".modal"); //Sobe até o modal de cadastro
+                let botaoClickCadastroEditora = $(this); // Captura o modal que está associado ao botão
+                let modalCadastroEditora = botaoClickCadastroEditora.closest(".modal"); //Sobe até o modal de cadastro
 
                 $.ajax({
 
@@ -82,9 +81,11 @@ $(document).ready(function(){
                      dataType: 'json',
                      data: {
 
-                        nomeCadastroAutor: $('#nomeCadastroAutor').val(),
-                        descricaoCadastroAutor: $('#descricaoCadastroAutor').val(),
-                        nacionalidadeCadastroAutor: $('#nacionalidadeCadastroAutor').val()
+                        nomeCadastroEditora: $('#nomeCadastroEditora').val(),
+                        cnpjCadastroEditora: $('#cnpjCadastroEditora').val(),
+                        telefoneCadastroEditora: $('#telefoneCadastroEditora').val(),
+                        emailCadastroEditora: $('#emailCadastroEditora').val(),
+                        enderecoCadastroEditora: $('#emailCadastroEditora').val(),
                          
                      },
                      beforeSend: function(){
@@ -93,31 +94,44 @@ $(document).ready(function(){
                      },
                      success: function(resposta){
 
-                         $("#notificacaoErrorNomeAutor").text("");
-                         $("#notificacaoErrorDescricaoAutor").text("");
-                         $("#notificacaoErrorNacionalidadeAutor").text("");
+                         $("#notificacaoErrorNomeEditora").text("");
+                         $("#notificacaoErrorcnpjEditora").text("");
+                         $("#notificacaoErrortelefoneEditora").text("");
+                         $("#notificacaoErrorenderecoEditora").text("");
+                         $("#notificacaoErroremailEditora").text("");
                          
                           if(resposta.error == true){
 
-                             if(resposta.campo == "notificacaoErrorNomeAutor"){
+                             if(resposta.campo == "notificacaoErrorNomeEditora"){
 
-                                  $("#notificacaoErrorNomeAutor").text(resposta.msg);
+                                  $("#notificacaoErrorNomeEditora").text(resposta.msg);
 
                              }
 
-                             if(resposta.campo == "notificacaoErrorDescricaoAutor"){
+                             if(resposta.campo == "notificacaoErrorcnpjEditora"){
 
-                                  $("#notificacaoErrorDescricaoAutor").text(resposta.msg);
+                                  $("#notificacaoErrorcnpjEditora").text(resposta.msg);
  
                              }
  
-                            if(resposta.campo == "notificacaoErrorNacionalidadeAutor"){
+                            if(resposta.campo == "notificacaoErrortelefoneEditora"){
                                
-                                 $("#notificacaoErrorNacionalidadeAutor").text(resposta.msg);
+                                 $("#notificacaoErrortelefoneEditora").text(resposta.msg);
 
                             }
 
-                            if(resposta.campo == "notificacaoErrorAutor"){
+                            if(resposta.campo == "notificacaoErrorenderecoEditora"){
+                               
+                                 $("#notificacaoErrorenderecoEditora").text(resposta.msg);
+
+
+                            }
+
+                            if(resposta.campo == "notificacaoErroremailEditora"){
+                               $("#notificacaoErroremailEditora").text(resposta.msg);
+                            }
+
+                            if(resposta.campo == "notificacaoErrorEditora"){
 
                                 
                                  Toastify({
@@ -138,9 +152,11 @@ $(document).ready(function(){
                               
                           }else{
 
-                            $("#nomeCadastroAutor").val("");
-                            $("#nacionalidadeCadastroAutor").val("");
-                            $("#descricaoCadastroAutor").val("");
+                            $("#nomeCadastroEditora").val("");
+                            $("#telefoneCadastroEditora").val("");
+                            $("#cnpjCadastroEditora").val("");
+                            $("#enderecoCadastroEditora").val("");
+                            $("#emailCadastroEditora").val("");
 
                              Toastify({
                                 text: resposta.msg,
@@ -154,7 +170,7 @@ $(document).ready(function(){
 
                              }).showToast();
 
-                             modalCadastroAutor.find("[data-bs-dismiss='modal']").click();
+                             modalCadastroEditora.find("[data-bs-dismiss='modal']").click();
                               // executa o botão de fechamento ("Cancelar")
                           }
                         
@@ -193,15 +209,17 @@ $(document).ready(function(){
 
                      evento.preventDefault();
 
-                     let botaoClickEdicaoAutor = $(this); // Captura o modal que está associado ao botão
+                     let botaoClickEdicaoEditora = $(this); // Captura o modal que está associado ao botão
 
-                     let modalEdicaoAutor = botaoClickEdicaoAutor.closest(".modal"); //Sobe até o inicio do card
+                     let modalEdicaoEditora = botaoClickEdicaoEditora.closest(".modal"); //Sobe até o inicio do card
 
                      
-                     let id = modalEdicaoAutor.find("input[name='idEdicaoAutor']").val();
-                     let nome = modalEdicaoAutor.find("input[name='nomeEdicaoAutor']").val();
-                     let nacionalidade = modalEdicaoAutor.find("input[name='nacionalidadeEdicaoAutor']").val();
-                     let descricao = modalEdicaoAutor.find("textarea[name='descricaoEdicaoAutor']").val();
+                     let id = modalEdicaoEditora.find("input[name='idEdicaoEditora']").val();
+                     let nome = modalEdicaoEditora.find("input[name='nomeEdicaoEditora']").val();
+                     let telefone = modalEdicaoEditora.find("input[name='telefoneEdicaoEditora']").val();
+                     let cnpj = modalEdicaoEditora.find("input[name='cnpjEdicaoEditora']").val();
+                     let email = modalEdicaoEditora.find("input[name='emailEdicaoEditora']").val();
+                     let endereco = modalEdicaoEditora.find("input[name='enederecoEdicaoEditora'").val()
 
                      $.ajax({
 
@@ -212,28 +230,33 @@ $(document).ready(function(){
 
                               // find() desse a arvore do modal ate achar os inputs com esses names e val() pega esses valores
 
-                               idEdicaoAutor: id,
-                               nomeEdicaoAutor: nome,
-                               nacionalidadeEdicaoAutor: nacionalidade,
-                               descricaoEdicaoAutor: descricao,
+                               idEdicaoEditora: id,
+                               nomeEdicaoEditora: nome,
+                               telefoneEdicaoEditora: telefone,
+                               cnpjEdicaoEditora: cnpj,
+                               emailEdicaoEditora: email,
+                               enderecoEdicaoEditora: endereco,
 
                          },
 
                          beforeSend: function(){
-                            botaoClickEdicaoAutor.prop('disabled',true); //Impedindo doubleClick;
+                            botaoClickEdicaoEditora.prop('disabled',true); //Impedindo doubleClick;
                          },
 
                          success: function(resposta){
 
                             //Limpeza dos <span></span>
 
-                             $(modalEdicaoAutor).on("hidden.bs.modal show.bs.modal",function(){
+                             $(modalEdicaoEditora).on("hidden.bs.modal show.bs.modal",function(){
                                          
-                                         $(document.getElementById("notificacaoErrorEdicaoNomeAutor" + id)).text(" ");
-                                         $(document.getElementById("notificacaoErrorEdicaoDescricaoAutor" + id)).text(" ");
-                                         $(document.getElementById("notificacaoErrorEdicaoNacionalidadeAutor" + id)).text(" ");
-                                         $(document.getElementById("notificacaoErrorEdicaoIdAutor" + id)).text(" ");
+                                         $(document.getElementById("notificacaoErrorEdicaoNomeEditora" + id)).text(" ");
+                                         $(document.getElementById("notificacaoErrorEdicaoCNPJEditora" + id)).text(" ");
+                                         $(document.getElementById("notificacaoErrorEdicaoTelefoneEditora" + id)).text(" ");
+                                         $(document.getElementById("notificacaoErrorEdicaoIdEditora" + id)).text(" ");
+                                         $(document.getElementById("notificacaoErrorEdicaoEmailEditora" + id)).text("");
+                                         $(document.getElementById("notificacaoErrorEdicaoEnderecoEditora" + id)).text("");
                                          
+
 
                                          //one() -> Anexe um manipulador a um evento para os elementos.
                                          //  O manipulador é executado no máximo uma vez por elemento por tipo de evento.
@@ -246,20 +269,24 @@ $(document).ready(function(){
 
                         if(resposta.error == true){
                          
-                             if(resposta.campo == "notificacaoErrorEdicaoNomeAutor"){
+                             if(resposta.campo == "notificacaoErrorEdicaoNomeEditora"){
 
-                                  $(document.getElementById("notificacaoErrorEdicaoNomeAutor" + id)).text(resposta.msg);
+                                  $(document.getElementById("notificacaoErrorEdicaoNomeEditora" + id)).text(resposta.msg);
 
-                             } else if(resposta.campo == "notificacaoErrorEdicaoDescricaoAutor"){
+                             } else if(resposta.campo == "notificacaoErrorEdicaocnpjEditora"){
 
-                                  $(document.getElementById("notificacaoErrorEdicaoDescricaoAutor" + id)).text(resposta.msg);
+                                $(document.getElementById("notificacaoErrorEdicaocnpjEditora" + id)).text(resposta.msg);
  
-                             }else if(resposta.campo == "notificacaoErrorEdicaoNacionalidadeAutor"){
+                             }else if(resposta.campo == "notificacaoErrorEdicaotelefoneEditora"){
                                
-                                 $(document.getElementById("notificacaoErrorEdicaoNacionalidadeAutor" + id)).text(resposta.msg);
+                                 $(document.getElementById("notificacaoErrorEdicaotelefoneEditora" + id)).text(resposta.msg);
 
-                            }else if(resposta.campo == "notificacaoErrorEdicaoIdAutor"){
-                                $(document.getElementById("notificacaoErrorEdicaoIdAutor" + id)).text(resposta.msg);
+                            }else if(resposta.campo == "notificacaoErrorEdicaoIdEditora"){
+
+                                 $(document.getElementById("notificacaoErrorEdicaoIdEditora" + id)).text(resposta.msg);
+
+                            }else if(resposta.campo == "notificacaoErrorEdicaoemailEditora"){
+
                             }else{
 
                                  Toastify({
@@ -294,31 +321,31 @@ $(document).ready(function(){
                             //Tratamento dos novss dados
 
                             let nomeLimpo = nome.trim();
-                            let nacAutor  = nacionalidade.trim() === "" ? "-" : nacionalidade.trim();
-                            let descAutor = descricao.trim() === "" ? "-" : descricao.trim();
+                            let nacEditora  = telefone.trim() === "" ? "-" : telefone.trim();
+                            let descEditora = cnpj.trim() === "" ? "-" : cnpj.trim();
 
 
                                //campos Card mostrado
-                              $("#nomeAutorCard" + id).text(nomeLimpo);
-                              $("#nacionalidadeAutorCard" + id).html("<strong>Nacionalidade: </strong>" + nacAutor);
+                              $("#nomeEditoraCard" + id).text(nomeLimpo);
+                              $("#telefoneEditoraCard" + id).html("<strong>telefone: </strong>" + nacEditora);
 
                              // campos Modal de informaçẽs
-                              $("#nomeAutorInfo" + id).html("<strong>Nome:</strong> " + nomeLimpo);
-                              $("#nacionalidadeAutorInfo" + id).html("<strong>Nacionalidade:</strong> " + nacAutor);
-                              $("#descricaoAutorInfo" + id).html("<strong>Descrição:</strong> " + descAutor);
+                              $("#nomeEditoraInfo" + id).html("<strong>Nome:</strong> " + nomeLimpo);
+                              $("#telefoneEditoraInfo" + id).html("<strong>telefone:</strong> " + nacEditora);
+                              $("#cnpjEditoraInfo" + id).html("<strong>Descrição:</strong> " + descEditora);
 
                             // campos modal de excluir
-                             $("#nomeAutorExclusao" + id).html("<strong>Nome:</strong> " + nomeLimpo);
-                             $("#nacionalidadeAutorExclusao" + id).html("<strong>Nacionalidade:</strong> " + nacAutor);
-                             $("#descricaoAutorExclusao" + id).html("<strong>Descrição:</strong> " + descAutor);
+                             $("#nomeEditoraExclusao" + id).html("<strong>Nome:</strong> " + nomeLimpo);
+                             $("#telefoneEditoraExclusao" + id).html("<strong>telefone:</strong> " + nacEditora);
+                             $("#cnpjEditoraExclusao" + id).html("<strong>Descrição:</strong> " + descEditora);
 
                             //campos do modal de edição
-                              modalEdicaoAutor.find("input[name='nomeEdicaoAutor']").val(nomeLimpo);
-                              modalEdicaoAutor.find("input[name='nacionalidadeEdicaoAutor']").val(nacAutor);
-                              modalEdicaoAutor.find("textarea[name='descricaoEdicaoAutor']").val(descAutor);
+                              modalEdicaoEditora.find("input[name='nomeEdicaoEditora']").val(nomeLimpo);
+                              modalEdicaoEditora.find("input[name='telefoneEdicaoEditora']").val(nacEditora);
+                              modalEdicaoEditora.find("textarea[name='cnpjEdicaoEditora']").val(descEditora);
 
                             //Ativa o botão "Cancelar", fechando o modal
-                            modalEdicaoAutor.find("[data-bs-dismiss='modal']").first().click();
+                            modalEdicaoEditora.find("[data-bs-dismiss='modal']").first().click();
 
                             // first() -> Dado um objeto jQuery que representa um conjunto de elementos DOM, 
                             // o .first()método constrói um novo objeto jQuery a partir do primeiro elemento nesse conjunto
@@ -345,7 +372,7 @@ $(document).ready(function(){
                         },
 
                          complete: function(){ 
-                           botaoClickEdicaoAutor.prop('disabled',false);
+                           botaoClickEdicaoEditora.prop('disabled',false);
                          }
                      });
 
@@ -357,11 +384,11 @@ $(document).ready(function(){
 
                     evento.preventDefault();
 
-                    let botaoClickExclusaoAutor = $(this); //captura o modal associado ao botão
+                    let botaoClickExclusaoEditora = $(this); //captura o modal associado ao botão
 
-                    let modalExclusaoAutor = botaoClickExclusaoAutor.closest(".modal"); //Subimos para o modal de exclusão
+                    let modalExclusaoEditora = botaoClickExclusaoEditora.closest(".modal"); //Subimos para o modal de exclusão
 
-                    let idCriptografadoAutor = modalExclusaoAutor.find("input[name='idExclusaoAutor']").val(); //Desce a arvóre do modal até a achar o input com esse name
+                    let idCriptografadoEditora = modalExclusaoEditora.find("input[name='idExclusaoEditora']").val(); //Desce a arvóre do modal até a achar o input com esse name
 
                     let exclusaoOcorreu = false;
 
@@ -372,11 +399,11 @@ $(document).ready(function(){
                           dataType: 'json',
                           data:{
 
-                               idExclusaoAutor: idCriptografadoAutor
+                               idExclusaoEditora: idCriptografadoEditora
                           },
                           beforeSend: function(){
                               
-                             botaoClickExclusaoAutor.prop('disabled',true);
+                             botaoClickExclusaoEditora.prop('disabled',true);
 
                           },
                           success: function(resposta){
@@ -395,22 +422,22 @@ $(document).ready(function(){
 
                                 }).showToast();
 
-                                $(modalExclusaoAutor).find("[data-bs-dismiss='modal']").first().click();
+                                $(modalExclusaoEditora).find("[data-bs-dismiss='modal']").first().click();
 
 
                             }else{
 
                                  
 
-                                if(resposta.campo === "notificacaoSucessoAutor"){
+                                if(resposta.campo === "notificacaoSucessoEditora"){
 
-                                   let modalResposta = document.getElementById("resultadoPesquisaAutor" + idCriptografadoAutor);
-                                   let modalEdicao = document.getElementById("edicaoAutor" + idCriptografadoAutor);
-                                   let modalExclusao = document.getElementById("exclusaoAutor" + idCriptografadoAutor);
-                                   let modalInformacao = document.getElementById("informacaoAutor" + idCriptografadoAutor);
+                                   let modalResposta = document.getElementById("resultadoPesquisaEditora" + idCriptografadoEditora);
+                                   let modalEdicao = document.getElementById("edicaoEditora" + idCriptografadoEditora);
+                                   let modalExclusao = document.getElementById("exclusaoEditora" + idCriptografadoEditora);
+                                   let modalInformacao = document.getElementById("informacaoEditora" + idCriptografadoEditora);
                             
                                    //Prepara o navegador para ouvir esse evento
-                                   $(modalExclusaoAutor).one("hidden.bs.modal",function(){
+                                   $(modalExclusaoEditora).one("hidden.bs.modal",function(){
                                          
                                          modalResposta?.remove();
                                          modalEdicao?.remove();
@@ -434,7 +461,7 @@ $(document).ready(function(){
  
                                     exclusaoOcorreu = true;
 
-                                   $(modalExclusaoAutor).find("[data-bs-dismiss='modal']").first().click();
+                                   $(modalExclusaoEditora).find("[data-bs-dismiss='modal']").first().click();
  
                                     Toastify({
 
@@ -463,7 +490,7 @@ $(document).ready(function(){
                                       }
                                     }).showToast()
 
-                                   $(modalExclusaoAutor).find("[data-bs-dismiss='modal']").first().click();
+                                   $(modalExclusaoEditora).find("[data-bs-dismiss='modal']").first().click();
 
 
                                 }
@@ -495,7 +522,7 @@ $(document).ready(function(){
                           complete: function(){
 
                                if(!exclusaoOcorreu){
-                                 botaoClickExclusaoAutor.prop('disabled',false);
+                                 botaoClickExclusaoEditora.prop('disabled',false);
                                }
                           }
 

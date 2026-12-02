@@ -24,7 +24,7 @@ $(document).ready(function(){
                            Toastify({
                              text: resposta.msg,
                              gravity: "top",
-                             close: "true",
+                             close: true,
                              position: "center",
                              style: {
                                background: "red",
@@ -47,7 +47,7 @@ $(document).ready(function(){
                         Toastify({
                            text: "Falha ao tentar enviar a requisição!",
                            gravity: "top",
-                           close: "true",
+                           close: true,
                            position: "center",
                            style: {
                              background: "red",
@@ -71,76 +71,78 @@ $(document).ready(function(){
 
                 evento.preventDefault();
 
-                let botaoClickCadastroAutor = $(this); // Captura o modal que está associado ao botão
-                let modalCadastroAutor = botaoClickCadastroAutor.closest(".modal"); //Sobe até o modal de cadastro
+                let botaoClickCadastroClassificacao = $(this); // Captura o modal que está associado ao botão
+                let modalCadastroClassificacao = botaoClickCadastroClassificacao.closest(".modal"); //Sobe até o modal de cadastro
 
                 $.ajax({
 
-                     url: "../php/forms/cadastros/cadastroautor.php",
+                     url: "../php/forms/cadastros/cadastroclassificacao.php",
                      type: 'POST',
                      dataType: 'json',
                      data: {
 
-                        nomeCadastroAutor: $('#nomeCadastroAutor').val(),
-                        descricaoCadastroAutor: $('#descricaoCadastroAutor').val(),
-                        nacionalidadeCadastroAutor: $('#nacionalidadeCadastroAutor').val()
+                        nomeCadastroClassificacao: $('#nomeCadastroClassificacao').val(),
+                        descricaoCadastroClassificacao: $('#descricaoCadastroClassificacao').val(),
+                        codigoCDDCadastroClassificacao: $('#codigoCDDCadastroClassificacao').val()
                          
                      },
                      beforeSend: function(){
 
+                      $("#btnCadastroClassificacao").prop("disabled",true);
 
                      },
                      success: function(resposta){
 
-                         $("#notificacaoErrorNomeAutor").text("");
-                         $("#notificacaoErrorDescricaoAutor").text("");
-                         $("#notificacaoErrorNacionalidadeAutor").text("");
+                         $("#notificacaoErrorNomeClassificacao").text("");
+                         $("#notificacaoErrorDescricaoClassificacao").text("");
+                         $("#notificacaoErrorcodigoCDDClassificacao").text("");
                          
                           if(resposta.error == true){
 
-                             if(resposta.campo == "notificacaoErrorNomeAutor"){
+                             if(resposta.campo == "notificacaoErrorNomeClassificacao"){
 
-                                  $("#notificacaoErrorNomeAutor").text(resposta.msg);
+                                  $("#notificacaoErrorNomeClassificacao").text(resposta.msg);
 
                              }
 
-                             if(resposta.campo == "notificacaoErrorDescricaoAutor"){
+                             if(resposta.campo == "notificacaoErrorDescricaoClassificacao"){
 
-                                  $("#notificacaoErrorDescricaoAutor").text(resposta.msg);
+                                  $("#notificacaoErrorDescricaoClassificacao").text(resposta.msg);
  
                              }
  
-                            if(resposta.campo == "notificacaoErrorNacionalidadeAutor"){
+                            if(resposta.campo == "notificacaoErrorcodigoCDDClassificacao"){
                                
-                                 $("#notificacaoErrorNacionalidadeAutor").text(resposta.msg);
+                                 $("#notificacaoErrorcodigoCDDClassificacao").text(resposta.msg);
 
                             }
 
-                            if(resposta.campo == "notificacaoErrorAutor"){
+                            if(resposta.campo == "notificacaoErrorClassificacao"){
                                
                                  Toastify({
 
                                   text: resposta.msg,
                                   gravity: "top",
-                                  close: "true",
+                                  close: true,
                                   position: "center",
                                   style: {
                                     background: "red",
                                     color: "white",
                                   }
                                 }).showToast();
+
                            }
                               
                           }else{
 
-                            $("#nomeCadastroAutor").val("");
-                            $("#nacionalidadeCadastroAutor").val("");
-                            $("#descricaoCadastroAutor").val("");
+                            $("#nomeCadastroClassificacao").val("");
+                            $("#codigoCDDCadastroClassificacao").val("");
+                            $("#descricaoCadastroClassificacao").val("");
 
                              Toastify({
                                 text: resposta.msg,
                                 gravity: "top",
-                                close: "true",
+                                close: true,
                                 position: "center",
                                 style: {
                                     background: "green",
@@ -149,7 +151,7 @@ $(document).ready(function(){
 
                              }).showToast();
 
-                             modalCadastroAutor.find("[data-bs-dismiss='modal']").click();
+                             modalCadastroClassificacao.find("[data-bs-dismiss='modal']").click();
                               // executa o botão de fechamento ("Cancelar")
                           }
                         
@@ -160,7 +162,7 @@ $(document).ready(function(){
 
                              text: "Falha ao tentar enviar a requisição!",
                              gravity: "top",
-                             close: "true",
+                             close: true,
                              position: "center",
                              style: {
                                 background: "red",
@@ -172,6 +174,7 @@ $(document).ready(function(){
                      },
                     complete: function(){
                          
+                      $("#btnCadastroClassificacao").prop("disabled",false);
 
                     }
 
@@ -188,46 +191,46 @@ $(document).ready(function(){
 
                      evento.preventDefault();
 
-                     let botaoClickEdicaoAutor = $(this); // Captura o modal que está associado ao botão
+                     let botaoClickEdicaoClassificacao = $(this); // Captura o modal que está associado ao botão
 
-                     let modalEdicaoAutor = botaoClickEdicaoAutor.closest(".modal"); //Sobe até o inicio do card
+                     let modalEdicaoClassificacao = botaoClickEdicaoClassificacao.closest(".modal"); //Sobe até o inicio do card
 
                      
-                     let id = modalEdicaoAutor.find("input[name='idEdicaoAutor']").val();
-                     let nome = modalEdicaoAutor.find("input[name='nomeEdicaoAutor']").val();
-                     let nacionalidade = modalEdicaoAutor.find("input[name='nacionalidadeEdicaoAutor']").val();
-                     let descricao = modalEdicaoAutor.find("textarea[name='descricaoEdicaoAutor']").val();
+                     let id = modalEdicaoClassificacao.find("input[name='idEdicaoClassificacao']").val();
+                     let nome = modalEdicaoClassificacao.find("input[name='nomeEdicaoClassificacao']").val();
+                     let codigoCDD = modalEdicaoClassificacao.find("input[name='codigoCDDEdicaoClassificacao']").val();
+                     let descricao = modalEdicaoClassificacao.find("textarea[name='descricaoEdicaoClassificacao']").val();
 
                      $.ajax({
 
-                         url: "../php/forms/edicoes/edicaoautor.php",
+                         url: "../php/forms/edicoes/edicaoclassificacao.php",
                          type: "POST",
                          dataType: "json",
                          data: {
 
                               // find() desse a arvore do modal ate achar os inputs com esses names e val() pega esses valores
 
-                               idEdicaoAutor: id,
-                               nomeEdicaoAutor: nome,
-                               nacionalidadeEdicaoAutor: nacionalidade,
-                               descricaoEdicaoAutor: descricao,
+                               idEdicaoClassificacao: id,
+                               nomeEdicaoClassificacao: nome,
+                               codigoCDDEdicaoClassificacao: codigoCDD,
+                               descricaoEdicaoClassificacao: descricao,
 
                          },
 
                          beforeSend: function(){
-                            botaoClickEdicaoAutor.prop('disabled',true); //Impedindo doubleClick;
+                            botaoClickEdicaoClassificacao.prop('disabled',true); //Impedindo doubleClick;
                          },
 
                          success: function(resposta){
 
                             //Limpeza dos <span></span>
 
-                             $(modalEdicaoAutor).on("hidden.bs.modal show.bs.modal",function(){
+                             $(modalEdicaoClassificacao).on("hidden.bs.modal show.bs.modal",function(){
                                          
-                                         $(document.getElementById("notificacaoErrorEdicaoNomeAutor" + id)).text(" ");
-                                         $(document.getElementById("notificacaoErrorEdicaoDescricaoAutor" + id)).text(" ");
-                                         $(document.getElementById("notificacaoErrorEdicaoNacionalidadeAutor" + id)).text(" ");
-                                         $(document.getElementById("notificacaoErrorEdicaoIdAutor" + id)).text(" ");
+                                         $(document.getElementById("notificacaoErrorEdicaonome" + id)).text(" ");
+                                         $(document.getElementById("notificacaoErrorEdicaoDescricaoClassificacao" + id)).text(" ");
+                                         $(document.getElementById("notificacaoErrorEdicaocodigoCDDClassificacao" + id)).text(" ");
+                                         $(document.getElementById("notificacaoErrorEdicaoIdClassificacao" + id)).text(" ");
                                          
 
                                          //one() -> Anexe um manipulador a um evento para os elementos.
@@ -238,30 +241,35 @@ $(document).ready(function(){
                                          // Assim que ocorrer esse evento, ocorra isto
                             });
 
+                         $(document.getElementById("notificacaoErrorEdicaonome" + id)).text(" ");
+                         $(document.getElementById("notificacaoErrorEdicaoDescricaoClassificacao" + id)).text(" ");
+                         $(document.getElementById("notificacaoErrorEdicaocodigoCDDClassificacao" + id)).text(" ");
+                         $(document.getElementById("notificacaoErrorEdicaoIdClassificacao" + id)).text(" ");
+
 
                         if(resposta.error == true){
                          
-                             if(resposta.campo == "notificacaoErrorEdicaoNomeAutor"){
+                             if(resposta.campo == "notificacaoErrorEdicaonome"){
 
-                                  $(document.getElementById("notificacaoErrorEdicaoNomeAutor" + id)).text(resposta.msg);
+                                  $(document.getElementById("notificacaoErrorEdicaonome" + id)).text(resposta.msg);
 
-                             } else if(resposta.campo == "notificacaoErrorEdicaoDescricaoAutor"){
+                             } else if(resposta.campo == "notificacaoErrorEdicaoDescricaoClassificacao"){
 
-                                  $(document.getElementById("notificacaoErrorEdicaoDescricaoAutor" + id)).text(resposta.msg);
+                                  $(document.getElementById("notificacaoErrorEdicaoDescricaoClassificacao" + id)).text(resposta.msg);
  
-                             }else if(resposta.campo == "notificacaoErrorEdicaoNacionalidadeAutor"){
+                             }else if(resposta.campo == "notificacaoErrorEdicaocodigoCDDClassificacao"){
                                
-                                 $(document.getElementById("notificacaoErrorEdicaoNacionalidadeAutor" + id)).text(resposta.msg);
+                                 $(document.getElementById("notificacaoErrorEdicaocodigoCDDClassificacao" + id)).text(resposta.msg);
 
-                            }else if(resposta.campo == "notificacaoErrorEdicaoIdAutor"){
-                                $(document.getElementById("notificacaoErrorEdicaoIdAutor" + id)).text(resposta.msg);
+                            }else if(resposta.campo == "notificacaoErrorEdicaoIdClassificacao"){
+                                $(document.getElementById("notificacaoErrorEdicaoIdClassificacao" + id)).text(resposta.msg);
                             }else{
 
                                  Toastify({
 
                                   text: resposta.msg,
                                   gravity: "top",
-                                  close: "true",
+                                  close: true,
                                   position: "center",
                                   style: {
                                     background: "red",
@@ -278,7 +286,7 @@ $(document).ready(function(){
                             Toastify({
                                  text: resposta.msg,
                                   gravity: "top",
-                                  close: "true",
+                                  close: true,
                                   position: "center",
                                   style: {
                                     background: "green",
@@ -289,31 +297,31 @@ $(document).ready(function(){
                             //Tratamento dos novss dados
 
                             let nomeLimpo = nome.trim();
-                            let nacAutor  = nacionalidade.trim() === "" ? "-" : nacionalidade.trim();
-                            let descAutor = descricao.trim() === "" ? "-" : descricao.trim();
+                            let nacClassificacao  = codigoCDD.trim() === "" ? "-" : codigoCDD.trim();
+                            let descClassificacao = descricao.trim() === "" ? "-" : descricao.trim();
 
 
                                //campos Card mostrado
-                              $("#nomeAutorCard" + id).text(nomeLimpo);
-                              $("#nacionalidadeAutorCard" + id).html("<strong>Nacionalidade: </strong>" + nacAutor);
+                              $("#nomeClassificacaoCard" + id).text(nomeLimpo);
+                              $("#codigoCDDClassificacaoCard" + id).html("<strong>codigoCDD: </strong>" + nacClassificacao);
 
                              // campos Modal de informaçẽs
-                              $("#nomeAutorInfo" + id).html("<strong>Nome:</strong> " + nomeLimpo);
-                              $("#nacionalidadeAutorInfo" + id).html("<strong>Nacionalidade:</strong> " + nacAutor);
-                              $("#descricaoAutorInfo" + id).html("<strong>Descrição:</strong> " + descAutor);
+                              $("#nomeClassificacaoInfo" + id).html("<strong>Nome:</strong> " + nomeLimpo);
+                              $("#codigoCDDClassificacaoInfo" + id).html("<strong>codigoCDD:</strong> " + nacClassificacao);
+                              $("#descricaoClassificacaoInfo" + id).html("<strong>Descrição:</strong> " + descClassificacao);
 
                             // campos modal de excluir
-                             $("#nomeAutorExclusao" + id).html("<strong>Nome:</strong> " + nomeLimpo);
-                             $("#nacionalidadeAutorExclusao" + id).html("<strong>Nacionalidade:</strong> " + nacAutor);
-                             $("#descricaoAutorExclusao" + id).html("<strong>Descrição:</strong> " + descAutor);
+                             $("#nomeClassificacaoExclusao" + id).html("<strong>Nome:</strong> " + nomeLimpo);
+                             $("#codigoCDDClassificacaoExclusao" + id).html("<strong>codigoCDD:</strong> " + nacClassificacao);
+                             $("#descricaoClassificacaoExclusao" + id).html("<strong>Descrição:</strong> " + descClassificacao);
 
                             //campos do modal de edição
-                              modalEdicaoAutor.find("input[name='nomeEdicaoAutor']").val(nomeLimpo);
-                              modalEdicaoAutor.find("input[name='nacionalidadeEdicaoAutor']").val(nacAutor);
-                              modalEdicaoAutor.find("textarea[name='descricaoEdicaoAutor']").val(descAutor);
+                              modalEdicaoClassificacao.find("input[name='nomeEdicaoClassificacao']").val(nomeLimpo);
+                              modalEdicaoClassificacao.find("input[name='codigoCDDEdicaoClassificacao']").val(nacClassificacao);
+                              modalEdicaoClassificacao.find("textarea[name='descricaoEdicaoClassificacao']").val(descClassificacao);
 
                             //Ativa o botão "Cancelar", fechando o modal
-                            modalEdicaoAutor.find("[data-bs-dismiss='modal']").first().click();
+                            modalEdicaoClassificacao.find("[data-bs-dismiss='modal']").first().click();
 
                             // first() -> Dado um objeto jQuery que representa um conjunto de elementos DOM, 
                             // o .first()método constrói um novo objeto jQuery a partir do primeiro elemento nesse conjunto
@@ -329,7 +337,7 @@ $(document).ready(function(){
 
                              text: "Falha ao tentar enviar a requisição!",
                              gravity: "top",
-                             close: "true",
+                             close: true,
                              position: "center",
                              style: {
                                 background: "red",
@@ -340,7 +348,7 @@ $(document).ready(function(){
                         },
 
                          complete: function(){ 
-                           botaoClickEdicaoAutor.prop('disabled',false);
+                           botaoClickEdicaoClassificacao.prop('disabled',false);
                          }
                      });
 
@@ -352,26 +360,26 @@ $(document).ready(function(){
 
                     evento.preventDefault();
 
-                    let botaoClickExclusaoAutor = $(this); //captura o modal associado ao botão
+                    let botaoClickExclusaoClassificacao = $(this); //captura o modal associado ao botão
 
-                    let modalExclusaoAutor = botaoClickExclusaoAutor.closest(".modal"); //Subimos para o modal de exclusão
+                    let modalExclusaoClassificacao = botaoClickExclusaoClassificacao.closest(".modal"); //Subimos para o modal de exclusão
 
-                    let idCriptografadoAutor = modalExclusaoAutor.find("input[name='idExclusaoAutor']").val(); //Desce a arvóre do modal até a achar o input com esse name
+                    let idCriptografadoClassificacao = modalExclusaoClassificacao.find("input[name='idExclusaoClassificacao']").val(); //Desce a arvóre do modal até a achar o input com esse name
 
                     let exclusaoOcorreu = false;
 
                     $.ajax({
 
-                          url: "../php/forms/exclusoes/exclusaoautor.php",
+                          url: "../php/forms/exclusoes/exclusaoClassificacao.php",
                           type: "POST",
                           dataType: 'json',
                           data:{
 
-                               idExclusaoAutor: idCriptografadoAutor
+                               idExclusaoClassificacao: idCriptografadoClassificacao
                           },
                           beforeSend: function(){
                               
-                             botaoClickExclusaoAutor.prop('disabled',true);
+                             botaoClickExclusaoClassificacao.prop('disabled',true);
 
                           },
                           success: function(resposta){
@@ -381,7 +389,7 @@ $(document).ready(function(){
                                 Toastify({
                                 text: resposta.msg,
                                 gravity: "top",
-                                close: "true",
+                                close: true,
                                 position: "center",
                                 style: {
                                     background: "red",
@@ -390,22 +398,22 @@ $(document).ready(function(){
 
                                 }).showToast();
 
-                                $(modalExclusaoAutor).find("[data-bs-dismiss='modal']").first().click();
+                                $(modalExclusaoClassificacao).find("[data-bs-dismiss='modal']").first().click();
 
 
                             }else{
 
                                  
 
-                                if(resposta.campo === "notificacaoSucessoAutor"){
+                                if(resposta.campo === "notificacaoSucessoClassificacao"){
 
-                                   let modalResposta = document.getElementById("resultadoPesquisaAutor" + idCriptografadoAutor);
-                                   let modalEdicao = document.getElementById("edicaoAutor" + idCriptografadoAutor);
-                                   let modalExclusao = document.getElementById("exclusaoAutor" + idCriptografadoAutor);
-                                   let modalInformacao = document.getElementById("informacaoAutor" + idCriptografadoAutor);
+                                   let modalResposta = document.getElementById("resultadoPesquisaClassificacao" + idCriptografadoClassificacao);
+                                   let modalEdicao = document.getElementById("edicaoClassificacao" + idCriptografadoClassificacao);
+                                   let modalExclusao = document.getElementById("exclusaoClassificacao" + idCriptografadoClassificacao);
+                                   let modalInformacao = document.getElementById("informacaoClassificacao" + idCriptografadoClassificacao);
                             
                                    //Prepara o navegador para ouvir esse evento
-                                   $(modalExclusaoAutor).one("hidden.bs.modal",function(){
+                                   $(modalExclusaoClassificacao).one("hidden.bs.modal",function(){
                                          
                                          modalResposta?.remove();
                                          modalEdicao?.remove();
@@ -429,13 +437,13 @@ $(document).ready(function(){
  
                                     exclusaoOcorreu = true;
 
-                                   $(modalExclusaoAutor).find("[data-bs-dismiss='modal']").first().click();
+                                   $(modalExclusaoClassificacao).find("[data-bs-dismiss='modal']").first().click();
  
                                     Toastify({
 
                                      text: resposta.msg,
                                      gravity: "top",
-                                     close: "true",
+                                     close: true,
                                      position: "center",
                                      style: {
                                        background: "green",
@@ -450,7 +458,7 @@ $(document).ready(function(){
                                     Toastify({
                                       text: resposta.msg,
                                       gravity: "top",
-                                      close: "true",
+                                      close: true,
                                       position: "center",
                                       style: {
                                         background: "red",
@@ -458,7 +466,7 @@ $(document).ready(function(){
                                       }
                                     }).showToast()
 
-                                   $(modalExclusaoAutor).find("[data-bs-dismiss='modal']").first().click();
+                                   $(modalExclusaoClassificacao).find("[data-bs-dismiss='modal']").first().click();
 
 
                                 }
@@ -474,7 +482,7 @@ $(document).ready(function(){
 
                              text: "Falha ao tentar enviar a requisição!",
                              gravity: "top",
-                             close: "true",
+                             close: true,
                              position: "center",
                              style: {
                                 background: "red",
@@ -490,7 +498,7 @@ $(document).ready(function(){
                           complete: function(){
 
                                if(!exclusaoOcorreu){
-                                 botaoClickExclusaoAutor.prop('disabled',false);
+                                 botaoClickExclusaoClassificacao.prop('disabled',false);
                                }
                           }
 

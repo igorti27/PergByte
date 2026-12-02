@@ -1,17 +1,132 @@
 <?php 
-   include_once("../../bdphp/conecta_bd.php");
-   include_once("../../funcoes/funcoes.php");
 
+   include_once '../../bdphp/conecta_bd.php';
+   include_once '../../funcoes/funcoes.php';
 
-   $numeroClassificacao = (float) $_POST["numeroCadastroClassificacao"];
-
-   $nome = $_POST["nomeCadastroClassificacao"];
    
-   $descricao = $_POST["descricaoCadastroClassificacao"];
 
-   if(empty($numeroClassificacao)){
+
+   if($_SERVER["REQUEST_METHOD"] !== "POST"){  
+
+       mysqli_close($conexao);
+       responder(true,"Falha ao tentar fazer a requisição","notificacaoErrorClassificacao");
       
+   }else{ 
 
-       return json_encode(array(""=> true,"msg"=> ""));
-   }
+      //Trim() para remover os espaços em branco das laterais
 
+      //isset()Verificar se o campo exites.
+
+      $nome = isset($_POST["nomeCadastroClassificacao"]) ? trim($_POST["nomeCadastroClassificacao"]) : null;
+
+      $codigo = isset($_POST["codigoCDDCadastroClassificacao"]) ? trim($_POST["codigoCDDCadastroClassificacao"]) : null;
+
+      $descricao = isset( $_POST["descricaoCadastroClassificacao"]) ? trim($_POST["descricaoCadastroClassificacao"]) : null;
+
+   // Validação de nome
+      if(empty($nome) || $nome == null){
+
+          mysqli_close($conexao);
+
+          responder(true,"Nome é um campo obrigatório!","notificacaoErrorNomeClassificacao");
+
+      }else{
+
+          if(mb_strlen($nome,'UTF-8') < 2 || mb_strlen($nome,'UTF-8') > 100){ // UTF-8 informa que qua À é uma letra só, já que é interpretado A e ` como dois caracteres diferentes
+              mysqli_close($conexao); 
+              responder(true,"Nome possui um tamanho inválido!","notificacaoErrorNomeClassificacao");
+          }  
+
+          if(!preg_match("/^[\p{L}\s,;:()0-9\"'.\/\-]+$/u",$nome)){
+            // \p{L} -> permite a letras maiuśculas e minúsculas acentuda ou não acenuada, sem os carecteres matemáticos
+           // \s -> permite espaços em branco 
+          //0-9 -> números    0.383 
+         // \/ -> Permite /  EX: 564/474
+        // - -> permite -  "História Grego-Romana"
+       // \" -> permite " "Ciência da Computação" 
+              mysqli_close($conexao);
+              responder(true,"Caracteres inválidos!","notificacaoErrorNomeClassificacao");
+          }
+
+      }
+
+   // Validação de descrição
+      if(empty($descricao)){ // Se tiver "", recebe null
+
+         $descricao = null;
+         
+      }else{
+
+         if(mb_strlen($descricao,"UTF-8") > 6000){
+              mysqli_close($conexao);
+             responder(true,"Descrição passou dos limites de caractreres!","notificacaoErrorDescricaoClassificacao");
+          }
+
+          if(!preg_match("/^[a-zA-ZÀ-ÿ0-9\s'.!?,():;\"-]*$/u",$descricao)){ // * permite ter esses caracters e \s permite quebra de linha
+             mysqli_close($conexao);
+             responder(true,"Caracteres inválidos!","notificacaoErrorDescricaoClassificacao");
+          }
+         
+      }
+
+   // Validação da codigo
+      if(empty($codigo)){
+          mysqli_close($conexao);
+          responder(true,"O código CDD é obrigatório","notificacaoErrorcodigoCDDClassificacao");
+         
+          
+      }else{
+
+         if(mb_strlen($codigo,'UTF-8') < 3 || mb_strlen($codigo,'UTF-8') > 30){
+              mysqli_close($conexao);
+             responder(true, "codigo não atende os requisitos de tamanho!","notificacaoErrorcodigoCDDClassificacao");
+          }
+
+          $valido = validarCDD($codigo);
+
+          if(!$valido){
+             mysqli_close($conexao);
+             responder(true,"Código CDD inválido!","notificacaoErrorcodigoCDDClassificacao");
+          }
+         
+      }
+
+      //SQL para o cadastro
+
+         $sql = "INSERT INTO classificacao (nome, codigoCDD, descricao) VALUES (?,?,?)";
+
+         $stmt = mysqli_prepare($conexao,$sql);  // Prepara uma instrução SQL para execução
+
+         if(!$stmt){
+      
+            mysqli_close($conexao);
+            responder(true,"Error ao tentar preparar a requisição","notificacaoErrorClassificacao");
+         }
+
+         // s -> String
+         // i -> inteiro/bool
+         // d -> Decimal/Float
+         // b -> dados binários e IMG 
+
+
+         mysqli_stmt_bind_param($stmt,"sss",$nome,$codigo,$descricao); //  Vincula variáveis a uma instrução preparada como parâmetros
+
+         
+         $criacao = mysqli_stmt_execute($stmt); // Executa uma declaração preparada
+
+         $stmt = mysqli_stmt_close($stmt); //  Fecha uma declaração preparada
+
+         if($criacao){
+            mysqli_close($conexao);
+            responder(false,"Classificação criada com sucesso!","notificacaoSucessoClassificacao");
+         }else{
+             
+            mysqli_close($conexao);
+            responder(true,"Falha ao cadastrar classificação!","notificacaoErrorClassificacao");
+         }
+
+
+      }
+ 
+
+?>
