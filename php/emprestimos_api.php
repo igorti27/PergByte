@@ -9,10 +9,41 @@ function respEmp(bool $ok, string $msg = '', $data = null): void {
     exit;
 }
 
+if (empty($_SESSION['usuario_id'])) {
+    http_response_code(401);
+    respEmp(false, 'Faça login para continuar.');
+}
+if (!in_array($_SESSION['perfil'] ?? '', ['bibliotecario_admin', 'bibliotecario'], true)) {
+    http_response_code(403);
+    respEmp(false, 'Você não tem permissão para gerenciar empréstimos.');
+}
+
 $acao = trim((string)($_REQUEST['acao'] ?? 'listar'));
+
+if ($acao === 'opcoes') {
+    $exemplares = $conexao->query(
+        "SELECT ex.id, CONCAT(ex.numeroPatrimono, ' - ', l.titulo) AS descricao
+         FROM exemplar ex
+         JOIN edicao ed ON ed.id = ex.edicao_id
+         JOIN livro l ON l.id = ed.livro_id
+         WHERE ex.status <> 'descartado'
+         AND NOT EXISTS (SELECT 1 FROM emprestimo em WHERE em.exemplar_id = ex.id AND em.dataEntrega IS NULL)
+         ORDER BY ex.numeroPatrimono"
+    )->fetch_all(MYSQLI_ASSOC);
+    $leitores = $conexao->query(
+        "SELECT le.id, p.nome, le.cpf
+         FROM leitor le JOIN pessoa p ON p.id = le.pessoa_id
+         ORDER BY p.nome"
+    )->fetch_all(MYSQLI_ASSOC);
+    respEmp(true, '', [
+        'exemplares' => $exemplares,
+        'leitores' => $leitores
+    ]);
+}
 
 if ($acao === 'listar') {
     $filtro = trim((string)($_GET['status'] ?? 'todos'));
+    $busca = trim((string)($_GET['q'] ?? ''));
 
     $sql = "SELECT
                 em.id,
@@ -24,6 +55,7 @@ if ($acao === 'listar') {
                 ex.numeroPatrimono,
                 l.titulo AS livro_titulo,
                 p.nome AS leitor_nome,
+                le.cpf AS leitor_cpf,
                 CASE
                     WHEN em.dataEntrega IS NOT NULL AND DATE(em.dataEntrega) > DATE(em.dataPrevistaDevolucao) THEN 'entregue_com_atraso'
                     WHEN em.dataEntrega IS NOT NULL AND DATE(em.dataEntrega) <= DATE(em.dataPrevistaDevolucao) THEN 'entregue_no_prazo'
@@ -50,6 +82,14 @@ if ($acao === 'listar') {
     if ($res) {
         while ($row = $res->fetch_assoc()) {
             if ($filtro !== 'todos' && $filtro !== '' && $row['status_emprestimo'] !== $filtro) {
+                continue;
+            }
+            if ($busca !== '' && mb_stripos(
+                $row['livro_titulo'] . ' ' . $row['leitor_nome'] . ' ' . $row['leitor_cpf'] . ' ' . $row['numeroPatrimono'],
+                $busca,
+                0,
+                'UTF-8'
+            ) === false) {
                 continue;
             }
             $lista[] = $row;

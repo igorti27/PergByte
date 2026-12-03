@@ -122,14 +122,14 @@
           </h1>
 
           <p class="descricao">
-            Entre para visualizar os livros emprestados, renovar prazos e
-            solicitar novos agendamentos.
+            Entre para consultar o catálogo, acompanhar empréstimos e
+            administrar o acervo da biblioteca.
           </p>
 
           <ul class="vantagens">
-            <li>Consulta de empréstimos atuais</li>
-            <li>Renovação de prazo</li>
-            <li>Agendamento de retirada</li>
+            <li>Busca de livros com capas e detalhes</li>
+            <li>Acompanhamento de empréstimos</li>
+            <li>Gerenciamento do acervo para bibliotecários</li>
           </ul>
         </div>
       </section>
@@ -143,14 +143,6 @@
               onclick="trocarFormulario('login', this)"
             >
               Entrar
-            </button>
-
-            <button
-              class="aba"
-              type="button"
-              onclick="trocarFormulario('cadastro', this)"
-            >
-              Cadastrar
             </button>
 
             <button
@@ -195,68 +187,6 @@
               </label>
 
               <button class="principal" type="submit">Entrar</button>
-            </form>
-          </section>
-
-          <section id="cadastro" class="formulario">
-            <div class="titulo">
-              <h2>Criar conta</h2>
-              <p>Cadastre seus dados para acessar o sistema.</p>
-            </div>
-
-            <form action="php/auth.php" method="POST" onsubmit="cadastrar(event)">
-              <label>
-                Nome completo
-
-                <input
-                  name="nome"
-                  type="text"
-                  placeholder="Seu nome completo"
-                  required
-                />
-              </label>
-
-              <label>
-                E-mail
-
-                <input
-                  name="email"
-                  type="email"
-                  placeholder="seuemail@exemplo.com"
-                  autocomplete="email"
-                  required
-                />
-              </label>
-
-              <label>
-                Senha
-
-                <input
-                  name="senha"
-                  type="password"
-                  placeholder="6 a 10 caracteres (ex.: Teste@1)"
-                  minlength="6"
-                  maxlength="10"
-                  autocomplete="new-password"
-                  required
-                />
-              </label>
-
-              <label>
-                Confirmar senha
-
-                <input
-                  name="confirmacao"
-                  type="password"
-                  placeholder="Digite a senha novamente"
-                  minlength="6"
-                  maxlength="10"
-                  autocomplete="new-password"
-                  required
-                />
-              </label>
-
-              <button class="principal" type="submit">Cadastrar</button>
             </form>
           </section>
 

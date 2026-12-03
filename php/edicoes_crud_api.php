@@ -9,7 +9,25 @@ function respEd(bool $ok, string $msg = '', $data = null): void {
     exit;
 }
 
+if (empty($_SESSION['usuario_id'])) {
+    http_response_code(401);
+    respEd(false, 'Faça login para continuar.');
+}
+if (!in_array($_SESSION['perfil'] ?? '', ['bibliotecario_admin', 'bibliotecario'], true)) {
+    http_response_code(403);
+    respEd(false, 'Você não tem permissão para gerenciar edições.');
+}
+
 $acao = trim((string)($_REQUEST['acao'] ?? 'listar'));
+
+if ($acao === 'opcoes') {
+    $livros = $conexao->query("SELECT id, titulo FROM livro ORDER BY titulo")->fetch_all(MYSQLI_ASSOC);
+    $editoras = $conexao->query("SELECT id, nome FROM editora ORDER BY nome")->fetch_all(MYSQLI_ASSOC);
+    respEd(true, '', [
+        'livros' => $livros,
+        'editoras' => $editoras
+    ]);
+}
 
 if ($acao === 'listar') {
     $livroId = (int)($_GET['livro_id'] ?? 0);
@@ -73,11 +91,16 @@ if ($acao === 'editar') {
     $isbn = trim((string)($_POST['isbn'] ?? ''));
     $anoPublicacao = (int)($_POST['anoPublicacao'] ?? 0);
 
-    if ($id <= 0 || $livroId <= 0 || $numeroEdicao === '') {
+    if ($id <= 0 || $numeroEdicao === '') {
         respEd(false, 'Dados inválidos para editar a edição.');
     }
 
-    $edParam = $editoraId > 0 ? $editoraId : null;
+    $atual = $conexao->query("SELECT livro_id, editora_id FROM edicao WHERE id = " . $id)->fetch_assoc();
+    if (!$atual) {
+        respEd(false, 'Edição não encontrada.');
+    }
+    $livroId = $livroId > 0 ? $livroId : (int)$atual['livro_id'];
+    $edParam = $editoraId > 0 ? $editoraId : ($atual['editora_id'] !== null ? (int)$atual['editora_id'] : null);
     $anoParam = $anoPublicacao > 0 ? $anoPublicacao : null;
 
     $stmt = $conexao->prepare("UPDATE edicao SET livro_id = ?, editora_id = ?, numeroEdicao = ?, isbn = ?, anoPublicacao = ? WHERE id = ?");

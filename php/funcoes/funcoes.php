@@ -117,7 +117,7 @@ function validarSenha($senha){
    $numero = preg_match('/[0-9]/',$senha);
    $letraMai = preg_match('/[A-Z]/',$senha);
    $letraMin = preg_match('/[a-z]/', $senha);
-   $caracterEsp = preg_match('/[W_]/',$senha);
+   $caracterEsp = preg_match('/[W_]/',$senha); //-> indica se possui caracteres especiais
 
    if($tamanho == true && $numero == true && $letraMai == true && $letraMin == true && $caracterEsp == true){
        return true; 
@@ -223,8 +223,9 @@ function opcoesSecao($conexao,$entidade){
      }
 
 }
-// função pega no gitHub  @guisehnguisehn/gist:3276302
 
+// função pega no gitHub  @guisehnguisehn/gist:3276302
+// Pesquisei como calcular, contudo não entendi muito bem 
 function validar_cnpj($cnpj)
 {
 	$cnpj = preg_replace('/[^0-9]/', '', (string) $cnpj);

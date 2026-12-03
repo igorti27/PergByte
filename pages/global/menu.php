@@ -19,9 +19,6 @@
               
             <?php 
             
-               $_SESSION["usuario"] = ["perfil" => "bibliotecarioAdministrador"];
-    
-
               if($_SESSION["usuario"]["perfil"] == "bibliotecarioAdministrador" || $_SESSION["usuario"]["perfil"] == "bibliotecarioComum"){
             ?>
             <a

@@ -118,6 +118,15 @@
                       required
                     />
                   </div>
+                  <div class="col-8">
+                    <label for="isbnCadastroEdicao" class="form-label">ISBN:</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="isbnCadastroEdicao"
+                      name="isbnCadastroEdicao"
+                    />
+                  </div>
                   <div class="col-4">
                     <label for="anoPublicacaoCadastroEdicao" class="form-label"
                       >Ano de Publicação:</label

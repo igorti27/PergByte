@@ -103,17 +103,6 @@
                        <option value="4">11-D</option>
                       </select>
                   </div>
-                    <div class="col-5">
-                      <label for="dataCadastroExemplar" class="form-label"
-                        >Data de Aquisição:</label>
-                      <input
-                        type="date"
-                        class="form-control"
-                        id="dataCadastroExemplar"
-                        name="dataCadastroExemplar"
-                        required
-                      />
-                    </div>
                   <div class="col-10">
                     <label for="numeroPatrimonioCadastroExemplar" class="form-label"
                       >Número de Patrimônio:</label
@@ -126,17 +115,12 @@
                       required
                     />
                   </div>
-                  <div class="col-12 d-flex flex-column">
-                    <label for="observacoesCadastroExemplar" class="form-label"
-                      >Observações:</label
-                    >
-                    <textarea
-                      id="observacoesCadastroExemplar"
-                      name="observacoesCadastroExemplar"
-                      rows="4"
-                      cols="4"
-                    >
-                    </textarea>
+                  <div class="col-7 d-flex flex-column">
+                    <label for="statusCadastroExemplar" class="form-label">Status:</label>
+                    <select id="statusCadastroExemplar" name="statusCadastroExemplar" required>
+                      <option value="ativo">Ativo</option>
+                      <option value="descartado">Descartado</option>
+                    </select>
                   </div>
                 </div>
               </form>

@@ -11,7 +11,7 @@
           <div class="mb-3 d-flex justify-content-sm-center gap-2">
 
           <div id="tablet" class="d-none d-md-flex flex-row gap-2 ms-5 w-100">
-            <button type="button" class="input-group-text lupa" id="lupaEmprestimo">
+            <button type="button" class="input-group-text lupa" id="lupaEmprestimoDesktop">
               <i class="fas fa-search">
                 <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" class="bi bi-search" viewBox="0 0 16 16">
                   <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
@@ -22,16 +22,17 @@
             <input
               type="text"
               class="form-control barraPesquisaGerenciamento"
-              placeholder="Leitor..."
-              id="pesquisaEmprestimos"
-              name="pesquisaEmprestimos"
+              placeholder="Leitor, livro ou patrimônio..."
+              id="pesquisaEmprestimosDesktop"
+              name="pesquisaEmprestimosDesktop"
             />
 
-            <select>
-               <option value="-">Status</option>
-               <option value="em andamento">Em Andamento</option>
-               <option value="entregue">Entregue</option>
-               <option value="entregue com atraso">Entregue com Atraso</option>
+            <select id="statusPesquisaEmprestimosDesktop" class="form-select">
+               <option value="todos">Todos os status</option>
+               <option value="em_andamento">Em andamento</option>
+               <option value="atrasado">Atrasado</option>
+               <option value="entregue_no_prazo">Entregue no prazo</option>
+               <option value="entregue_com_atraso">Entregue com atraso</option>
             </select>
 
             <button
@@ -64,19 +65,20 @@
             <input
               type="text"
               class="form-control barraPesquisaGerenciamento"
-              placeholder="Leitor..."
-              id="pesquisaEmprestimos"
-              name="pesquisaEmprestimos"
+              placeholder="Leitor, livro ou patrimônio..."
+              id="pesquisaEmprestimosMobile"
+              name="pesquisaEmprestimosMobile"
             />
 
-            <select>
-               <option value="-">Status</option>
-               <option value="em andamento">Em Andamento</option>
-               <option value="entregue">Entregue</option>
-               <option value="entregue com atraso">Entregue com Atraso</option>
+            <select id="statusPesquisaEmprestimosMobile" class="form-select">
+               <option value="todos">Todos os status</option>
+               <option value="em_andamento">Em andamento</option>
+               <option value="atrasado">Atrasado</option>
+               <option value="entregue_no_prazo">Entregue no prazo</option>
+               <option value="entregue_com_atraso">Entregue com atraso</option>
             </select>
 
-            <button type="button" class="input-group-text lupa d-flex justify-content-center" id="lupaEmprestimo" style="height: 2.5em">
+            <button type="button" class="input-group-text lupa d-flex justify-content-center" id="lupaEmprestimoMobile" style="height: 2.5em">
                 <svg xmlns="http://www.w3.org/2000/svg" width="1.2em" height="1.2em" fill="currentColor" class="bi bi-search" viewBox="0 0 16 16">
                   <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
                 </svg>
@@ -147,68 +149,32 @@
                     <label for="leitorCadastroEmprestimo" class="form-label"
                       >CPF do Leitor:</label
                     >
-                    <input
-                      type="text"
+                    <select
                       class="form-control"
                       id="leitorCadastroEmprestimo"
                       name="leitorCadastroEmprestimo"
                       required
-                    />
+                    ></select>
                   </div>
                   <div class="col-10">
                     <label for="exemplar1CadastroEmprestimo" class="form-label"
                       >Exemplar 01:</label
                     >
-                    <input
-                      type="text"
+                    <select
                       class="form-control"
                       id="exemplar1CadastroEmprestimo"
                       name="exemplar1CadastroEmprestimo"
                       required
-                    />
+                    ></select>
                   </div>
                   <div class="col-10">
-                    <label for="exemplar2CadastroEmprestimo" class="form-label"
-                      >Exemplar 02:</label
-                    >
+                    <label for="dataPrevistaCadastroEmprestimo" class="form-label">Data prevista de devolução:</label>
                     <input
-                      type="text"
+                      type="date"
                       class="form-control"
-                      id="exemplar2CadastroEmprestimo"
-                      name="exemplar2CadastroEmprestimo"
-                    />
-                  </div>
-                  <div class="col-10">
-                    <label for="exemplar3CadastroEmprestimo" class="form-label"
-                      >Exemplar 03:</label
-                    >
-                    <input
-                      type="text"
-                      class="form-control"
-                      id="exemplar3CadastroEmprestimo"
-                      name="exemplar3CadastroEmprestimo"
-                    />
-                  </div>
-                  <div class="col-10">
-                    <label for="exemplar4CadastroEmprestimo" class="form-label"
-                      >Exemplar 04:</label
-                    >
-                    <input
-                      type="text"
-                      class="form-control"
-                      id="exemplar4CadastroEmprestimo"
-                      name="exemplar4CadastroEmprestimo"
-                    />
-                  </div>
-                  <div class="col-10">
-                    <label for="exemplar5CadastroEmprestimo" class="form-label"
-                      >Exemplar 05:</label
-                    >
-                    <input
-                      type="text"
-                      class="form-control"
-                      id="exemplar5CadastroEmprestimo"
-                      name="exemplar5CadastroEmprestimo"
+                      id="dataPrevistaCadastroEmprestimo"
+                      name="dataPrevistaDevolucao"
+                      required
                     />
                   </div>
                 </div>

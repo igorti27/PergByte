@@ -211,7 +211,7 @@ $(document).ready(function(){
                      let Identificacao = modalEdicaoEstante.find("input[name='IdentificacaoEdicaoEstante']").val();
                      let localizacao = modalEdicaoEstante.find("input[name='localizacaoEdicaoEstante']").val();
                      let descricao = modalEdicaoEstante.find("textarea[name='descricaoEdicaoEstante']").val();
-                     let secao = modalEdicaoEstante.find("input[]")
+                     let secao = modalEdicaoEstante.find("input[name='']").val();
                      $.ajax({
 
                          url: "../php/forms/edicoes/edicaoEstante.php",

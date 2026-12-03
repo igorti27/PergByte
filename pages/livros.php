@@ -110,11 +110,13 @@
 
                   <div class="col-10 d-flex flex-column">
                     <label for="autorCadastroLivro" class="form-label"
-                      >Autor:</label
+                      >Autor(es):</label
                     >
                     <select
                       id="autorCadastroLivro"
                       name="autorCadastroLivro"
+                      multiple
+                      size="4"
                     >
                       <option value="Machado de Assis">
                         Machado de Assis
