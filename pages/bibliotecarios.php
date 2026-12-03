@@ -80,18 +80,24 @@
                 action="#"
                 target="_self"
                 method="post"
+                enctype="multipart/form-data"
                 id="formularioCadastroBibliotecario"
               >
               <div class="row g-3">
-                  <div class="col-12">
+                  <div class="col-12 d-flex flex-column gap-2">
                     <label for="nomeCadastroBibliotecario" class="form-label">Nome:</label>
-                    <input type="text" class="form-control" id="nomeCadastroBibliotecario" name="nome" required>
+                    <input type="text" class="form-control" id="nomeCadastroBibliotecario" name="nome" >
+                    <span id="notificacaoErrorNomeBibliotecario" class="text-danger"></span>
+
+                    
                   </div>
-                <div class="col-12">
+                <div class="col-12 d-flex flex-column gap-2">
                     <label for="emailCadastroBibliotecario" class="form-label">E-mail:</label>
-                    <input type="email" class="form-control" id="emailCadastroBibliotecario" name="email" required>
+                    <input type="email" class="form-control" id="emailCadastroBibliotecario" name="email" >
+                    <span id="notificacaoErrorEmailBibliotecario" class="text-danger"></span>
+
                 </div>
-                <div class="col-12">
+                <div class="col-12 d-flex flex-column gap-2">
                   <label for="cpfCadastroBibliotecario" class="form-label">CPF:</label>
                   <input type="text"
                      class="form-control"
@@ -99,21 +105,38 @@
                      name="cpfCadastroBibliotecario"
                      placeholder="000.000.000-00"
                      maxlength="14"
-                     required>
+                     >
+                 <span id="notificacaoErrorCPFBibliotecario" class="text-danger"></span>
+
                 </div>
-                <div class="col-10">
+
+                <div class="col-10 d-flex flex-column gap-2">
+                   <label for="dataAdmissaoCadastroBibliotecario" class="form-label">Data Admissao:</label>
+                   <input type="date" class="form-control" id="dataAdmissaoCadastroBibliotecario" name="dataAdmissaoCadastroBibliotecario"> 
+                   <span id="notificacaoErrorDataAdmissaoBibliotecario" class="text-danger"></span>
+
+                </div>
+
+
+                <div class="col-10 d-flex flex-column gap-2">
                    <label for="imagemCadastroBibliotecario" class="form-label">Imagem de Perfil:</label>
                    <input type="file" class="form-control" id="imagemCadastroBibliotecario" name="imagemPerfilCadastroBibliotecario"> 
+                   <span id="notificacaoErrorImagemBibliotecario" class="text-danger"></span>
+
                 </div>
-                <div class="col-8">
+                <div class="col-8 d-flex flex-column gap-2">
                   <label for="senhaCadastroBibliotecario" class="form-label">Senha:</label>
-                  <input type="password" class="form-control" id="senhaCadastroBibliotecario" name="senha" required>
+                  <input type="password" class="form-control" id="senhaCadastroBibliotecario" name="senha" >
+                  <span id="notificacaoErrorSenhaBibliotecario" class="text-danger"></span>
+
                 </div>
-                <div class="col-8">
-                   <label for="confirmarSenhaCadastroBibliotecario" class="form-label">Confirmar Senha:</label>
-                   <input type="password" class="form-control" id="confirmarSenhaCadastroBibliotecario" name="confirmarSenha" required>
+                <div class="col-8 d-flex flex-column gap-2">
+                   <label for="confirmacaoSenhaCadastroBibliotecario" class="form-label">Confirmar Senha:</label>
+                   <input type="password" class="form-control" id="confirmacaoSenhaCadastroBibliotecario" name="confirmacaoSenhaCadastroBibliotecario" >
+                   <span id="notificacaoErrorConfirmacaoSenhaBibliotecario" class="text-danger"></span>
+
                 </div>
-                <div class="col-12 d-flex flex-column">
+                <div class="col-12 d-flex flex-column gap-2">
                   <p>Nível do cargo:</p>
                   <div class="input-group d-flex flex-row gap-2">
                     <input type="radio" id="cargoComumEdicaoCadastro" name="cargo" value="comum">
@@ -121,9 +144,10 @@
                   </div>
 
                   <div class="input-group d-flex flex-row gap-2">
-                    <input type="radio" id="cargoAdminEdicaoCadastro" name="cargo" value="comum">
-                    <label for="cargoAdminEdicao" id="labelCargoAdminCadastro">Administrador</label>
+                    <input type="radio" id="cargoAdminEdicaoCadastro" name="cargo" value="administrador">
+                    <label for="cargoAdminEdicaoCadastro" id="labelCargoAdminCadastro">Administrador</label>
                   </div>
+                <span id="notificacaoErrorCargoBibliotecario" class="text-danger"></span>
                 </div>
               </div>
              </form>
@@ -132,7 +156,7 @@
               <button type="button" class="btn btn-danger" data-bs-dismiss="modal">
                 Cancelar
               </button>
-              <button type="button" class="btn btn-primary">
+              <button type="button" class="btn btn-primary" id="btnCadastroBibliotecario">
                 Cadastrar Bibliotecario
               </button>
             </div>

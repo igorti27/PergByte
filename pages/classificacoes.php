@@ -10,7 +10,7 @@
       <div class="row justify-content-around mb-4 mt-5 ms-5">
         <div class="col-md-8">
           <div class="mb-3 d-flex flex-row gap-2">
-            <button type="button" class="input-group-text lupa" id="lupaClassificao">
+            <button type="button" class="input-group-text lupa" id="lupaClassificacao">
               <i class="fas fa-search">
                  <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" class="bi bi-search" viewBox="0 0 16 16">
                   <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
@@ -80,17 +80,23 @@
                 id="formularioCadastroClassificacao"
               >
                <div class="row g-3">
-                 <div class="col-4">
+                 <div class="col-7 d-flex flex-column gap-2">
                     <label for="numeroCadastroClassificacao" class="form-label">Num. Classificação:</label>
-                    <input type="text" class="form-control" id="numeroCadastroClassificacao" name="numeroCadastroClassificacao" required>
+                    <input type="text" class="form-control" id="codigoCDDCadastroClassificacao" name="numeroCadastroClassificacao">
+                    <span id="notificacaoErrorcodigoCDDClassificacao" class="text-danger notificacoesErrorClassificacao"></span>
+
                   </div>
-                  <div class="col-12">
+                  <div class="col-12 d-flex flex-column gap-2">
                     <label for="nomeCadastroClassificacao" class="form-label">Nome:</label>
-                    <input type="text" class="form-control" id="nomeCadastroClassificacao" name="nomeCadastroClassificacao" required>
+                    <input type="text" class="form-control" id="nomeCadastroClassificacao" name="nomeCadastroClassificacao">
+                    <span id="notificacaoErrorNomeClassificacao" class="text-danger notificacoesErrorClassificacao"></span>
+
                   </div>
-                   <div class="col-12 d-flex flex-column">
+                   <div class="col-12 d-flex flex-column gap-2">
                     <label for="descricaoCadastroClassificacao" class="form-label">Descricao:</label>
-                    <textarea id="descricaoCadastroClassificao" name="cadastroDescricaoClassificacao" rows="7" cols="7"></textarea>
+                    <textarea id="descricaoCadastroClassificacao" name="cadastroDescricaoClassificacao" rows="7" cols="7"></textarea>
+                    <span id="notificacaoErrorDescricaoCadastroClassificacao" class="text-danger notificacoesErrorClassificacao"></span>
+
                   </div>
                </div>
               </form>
@@ -103,7 +109,7 @@
               >
                 Cancelar
               </button>
-              <button type="button" class="btn btn-primary">
+              <button type="button" class="btn btn-primary" id="btnCadastroClassificacao">
                 Cadastrar Classificação
               </button>
             </div>

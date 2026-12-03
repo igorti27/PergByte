@@ -16,9 +16,10 @@
              <input type="text" placeholder="Pesquisar livro..." class="form-control m-auto col-7" name="barraPesquisaLivros" id="barraPesquisaLivros">
            </div>
 
-        <div id="resposta" class="d-flex flex-column gap-3 w-100 h-100">
-           <div class="spinner-border text-secondary mt-5" role="status" id="spinner" style="margin-left:50%"></div>
+         <div class="spinner-border text-secondary mt-5 d-none" role="status" id="spinner" style="margin-left:50%"></div>
            
+        <div id="resposta" class="d-flex flex-column gap-3 w-100 h-100">
+      
         </div>
 
         </main>

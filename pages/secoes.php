@@ -56,7 +56,7 @@
        <div class="spinner-border text-secondary mt-5 d-none" role="status" id="spinner" style="margin-left:50%"></div>
 
 
-       <div id="respotas" class="d-flex flex-column gap-3 w-100">
+       <div id="respostas" class="d-flex flex-column gap-3 w-100">
            
             
     
@@ -93,8 +93,9 @@
                       class="form-control"
                       id="nomeCadastroSecao"
                       name="nomeCadastroSecao"
-                      required
+                      
                     />
+                   <span id="notificacaoErrorNomeSecao" class="text-danger"></span>
                   </div>
                   <div class="col-7 d-flex flex-column">
                     <label for="siglaCadastroSecao" class="form-label"
@@ -105,8 +106,9 @@
                       class="form-control"
                       id="siglaCadastroSecao"
                       name="siglaCadastroSecao"
-                      required
+                      
                     />
+                  <span id="notificacaoErrorSiglaSecao" class="text-danger"></span>
                   </div>
                   <div class="col-12 d-flex flex-column">
                     <label
@@ -120,6 +122,7 @@
                       rows="7"
                       cols="7"
                     ></textarea>
+                  <span id="notificacaoErrorDescricaoSecao" class="text-danger"></span>
                   </div>
                 </div>
               </form>

@@ -4,7 +4,8 @@ function validarDadosGeral($dado){
 
    $dado = trim($dado);
    $dado = stripslashes($dado);
-   $dado = htmlspecialchars($dado);
+   $dado = htmlspecialchars($dado, ENT_QUOTES,"UTF-8"); 
+   // ENT_QUOTES -> Permite o escape de '
         
    return $dado;
 
@@ -119,7 +120,7 @@ function validarSenha($senha){
    $caracterEsp = preg_match('/[W_]/',$senha);
 
    if($tamanho == true && $numero == true && $letraMai == true && $letraMin == true && $caracterEsp == true){
-       return $senha; 
+       return true; 
    }else{
       return false;
    }
@@ -173,11 +174,109 @@ function validarNome($dado){
 }
 
 function responder($error, $msg, $campo){
-      
+
+      header('Content-Type: application/json; charset=utf-8');
+    
       echo json_encode(["error" => $error, "msg" => $msg, "campo" => $campo], JSON_UNESCAPED_UNICODE);
       die();
 
 }
 
+function opcoesSecao($conexao,$entidade){
+
+      $opcoes = "";
+
+      $sqlOpcoes = "SELECT id, nome FROM secao";
+
+      $stmt = mysqli_prepare($conexao, $sqlOpcoes);
+
+      if(!$stmt){
+         responder(true,"Não foi possível preparar a consulta das opções!","notificacaoError$entidade");
+      }
+
+     $preparacao = mysqli_stmt_execute($stmt);
+
+     if($preparacao){
+
+        $resultado = mysqli_stmt_get_result($stmt);
+
+        if(mysqli_num_rows($resultado) > 0){
+
+             while($tupla = mysqli_fetch_assoc($resultado)){
+
+                $id = criptografar($tupla["id"]);
+                $nome = $tupla["nome"];
+
+                $opcoes .= "<option value='$id'>$nome</option>";
+
+             }
+
+        }else{
+           $opcoes = "<option value=' ' selected disabled>Nenhuma opção disponível</option>";
+        }
+
+        mysqli_stmt_close($stmt);
+        return $opcoes;
+        
+     }else{
+        responder(true,"Não foi possível preparar as opções das seções","notificacaoError$entidade");
+     }
+
+}
+// função pega no gitHub  @guisehnguisehn/gist:3276302
+
+function validar_cnpj($cnpj)
+{
+	$cnpj = preg_replace('/[^0-9]/', '', (string) $cnpj);
+	
+	// Valida tamanho
+	if (strlen($cnpj) != 14)
+		return false;
+
+	// Verifica se todos os digitos são iguais
+	if (preg_match('/(\d)\1{13}/', $cnpj))
+		return false;	
+
+	// Valida primeiro dígito verificador
+	for ($i = 0, $j = 5, $soma = 0; $i < 12; $i++)
+	{
+		$soma += $cnpj[$i] * $j;
+		$j = ($j == 2) ? 9 : $j - 1;
+	}
+
+	$resto = $soma % 11;
+
+	if ($cnpj[12] != ($resto < 2 ? 0 : 11 - $resto))
+		return false;
+
+	// Valida segundo dígito verificador
+	for ($i = 0, $j = 6, $soma = 0; $i < 13; $i++)
+	{
+		$soma += $cnpj[$i] * $j;
+		$j = ($j == 2) ? 9 : $j - 1;
+	}
+
+	$resto = $soma % 11;
+
+	return $cnpj[13] == ($resto < 2 ? 0 : 11 - $resto);
+}
+
+function validarCDD($cdd){
+
+      $cddLimpo = trim($cdd);
+
+    
+      // ^...$ -> Verificação do inicío ao fim
+      // d{3} -> Verifica se há exatos 3 dígitos
+      // () -> agrupamento e com ? deixa o que está dentro opcional . e números
+      // ? -> Torna o que está em parentese Opcional 
+
+      if(!preg_match("/^\d{3}(\.\d+)?$/u",$cddLimpo)){
+           return false;
+      }
+
+      return true;
+
+}
 
 ?>

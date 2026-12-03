@@ -1,4 +1,6 @@
 <?php
+session_start();
+
 
 include_once "../../bdphp/conecta_bd.php" ;
 include_once "../../funcoes/funcoes.php" ;
@@ -7,132 +9,203 @@ sleep(5);
 
 if($_SERVER["REQUEST_METHOD"] !== "POST"){
 
-   responder(true,"Falha ao tentar fazer a requisição!","notificacaoErrorAutor");
+   responder(true,"Falha ao tentar fazer a requisição!","notificacaoErrorBibliotecario");
 
 }
 
 
-$nomeAutor = isset($_POST["pesquisaAutores"]) ? trim($_POST["pesquisaAutores"]) : null;
+$nomeBibliotecario = isset($_POST["pesquisaBibliotecarios"]) ? trim($_POST["pesquisaBibliotecarios"]) : null; //Se exite remove os espaços laterais, senão é null
 
-//Validação do campo de busca por Autor
-if(empty($nomeAutor)) {
-    responder(true,"Nome do Autor é obrigatório!","notificacaoErrorAutor");
+
+//Validação do campo de busca por Bibliotecario
+if(empty($nomeBibliotecario)) {
+     responder(true,"Nome do Bibliotecário é obrigatório!","notificacaoErrorBibliotecario");
 }else{
    
-    if(mb_strlen($nomeAutor,"UTF-8") < 2 || mb_strlen($nomeAutor,"UTF-8") > 100) {
-      responder(true,"Tamanho de caracteres inválido!","notificacaoErrorAutor");
+    if(mb_strlen($nomeBibliotecario,"UTF-8") < 2 || mb_strlen($nomeBibliotecario,"UTF-8") > 100) {
+      responder(true,"Tamanho de caracteres inválido!","notificacaoErrorBibliotecario");
     }
 
-    if(!preg_match("/^[a-zA-ZÀ-ÿ' -]+$/u",$nomeAutor)){
-      responder(true,"Caracteres inválidos!","notificacaoErrorAutor");
+    if(!preg_match("/^[a-zA-ZÀ-ÿ0-9@,_+' \-.]+$/u",$nomeBibliotecario)){
+         // permite que tenha . _ + , @ -
+
+     
+      responder(true,"Caracteres inválidos!","notificacaoErrorBibliotecario");
     }
 }
 
 
-   $nomeAutor = validarDadosGeral($nomeAutor);
+// Consulta SQL
+   $sql = 
+   "SELECT
+     pessoa.id AS pessoa_id, bibliotecario.id AS bibliotecario_id, nome, email, cpf, imagem, senhaLogin, nivel, dataAdimissao, dataEgresso
+    FROM 
+    bibliotecario INNER JOIN pessoa ON(pessoa.id = bibliotecario.pessoa_id)
+    WHERE  
+     nome LIKE ? OR cpf LIKE ? OR email LIKE ?;";
 
-
-   $sql = "SELECT id, autor, nacionalidade, descricao FROM autor WHERE autor = ?";
-
-   $stmt = mysqli_prepare($conexao, $sql);
+   $stmt = mysqli_prepare($conexao, $sql); // Prepara uma instrução SQL para execução
 
   //Validação da preparação
       if(!$stmt){
-          responder(true,"Falha ao preparar a consulta","notificacaoErrorAutor");
+          responder(true,"Falha ao preparar a consulta","notificacaoErrorBibliotecario");
       }
 
-  //Vinculação dos ? à suas várriaveis
-   mysqli_stmt_bind_param($stmt,"s",$nomeAutor);
+  $termodeBusca = "%" . $nomeBibliotecario . "%";
+         // s -> String
+         // i -> inteiro/bool
+         // d -> Decimal/Float
+         // b -> dados binários e IMG 
 
-   $consulta = mysqli_stmt_execute($stmt);
+  //Vinculação dos ? à suas várriaveis
+   mysqli_stmt_bind_param($stmt,"sss",$termodeBusca,$termodeBusca,$termodeBusca);  //  Vincula variáveis a uma instrução preparada como parâmetros
+
+   $consulta = mysqli_stmt_execute($stmt);  // Executa uma declaração preparada
 
   //Verifica se  fez a consulta
   if($consulta){
 
-     $autores = mysqli_stmt_get_result($stmt); // Pega o resultado da consulta já que $Consulta só é bool
+     $bibliotecarios = mysqli_stmt_get_result($stmt); // Pega o resultado da consulta já que $Consulta só é bool
 
      $resp = "";
 
 
      //Preparação das Finchas e Enviso
-     if(mysqli_num_rows($autores) > 0){
+     if(mysqli_num_rows($bibliotecarios) > 0){
 
-        while($tupla = mysqli_fetch_assoc($autores)){
+        while($tupla = mysqli_fetch_assoc($bibliotecarios)){
 
 
-              $id = validarDadosGeral($tupla["id"]);
+              $id = (int) $tupla["bibliotecario_id"];
+              $idPessoa = (int) $tupla["pessoa_id"];
+              
               $idcriptografado = criptografar($id);
-              $nome = validarDadosGeral($tupla["autor"]);
-              $nacionalidade = validarDadosGeral($tupla["nacionalidade"]);
-              $descricao = validarDadosGeral($tupla["descricao"]);
+              $pessoaCriptografada= criptografar($id);
 
-              //Adiciona uma hífen nas variáveis opcionais para indicar que não forma infromadas
-             if (empty($nacionalidade) || $nacionalidade == null) {
-                 $nacionalidade = "-";
+              $nome = validarDadosGeral($tupla["nome"]);
+              $email = validarDadosGeral($tupla["email"]);
+              $cpf = validarDadosGeral($tupla["cpf"]);
+              $imagem = $tupla["imagem"];
+
+              $dataAdmissao = validarDadosGeral($tupla["dataAdmissao"]);
+              $dataAdmissao = date_create($dataAdmissao);
+              $dataAdmissao = date_format($dataAdmissao,'d/m/Y');
+
+              $dataEgresso = validarDadosGeral($tupla["dataEgresso"]);
+              if(empty($dataEgresso) || $dataEgresso == null){
+                 $dataEgresso="-";
+              }else{
+              $dataEgresso = date_create($dataEgresso);
+              $dataEgresso = date_format($dataEgresso,'d/m/Y');
+              }
+
+              $nivel = validarDadosGeral($tupla["nivel"]);
+
+              $senhaLogin = $tupla["senhaLogin"];
+
+             
+             if (empty($imagem) || $imagem == null) {
+                 $imagem= "/pergByte/images/imgsusuarios/usuariogenerico.jpeg";
              }
 
-             if (empty($descricao) || $descricao == null) {
-                 $descricao = "-";
-             }
+             
 
-              $informacao = "informacaoAutor" . (string)$idcriptografado;
-              $exclusao = "exclusaoAutor" . (string)$idcriptografado;
-              $edicao = "edicaoAutor" . (string)$idcriptografado;
+              $informacao = "informacaoBibliotecario" . (string)$idcriptografado;
+              $nomeCardinfo = "nomeBibliotecarioInfo" . (string)$idcriptografado;
+              $emailCardinfo = "emailBibliotecarioInfo" . (string)$idcriptografado;
+              $cpfCardinfo = "cpfBibliotecarioInfo" . (string)$idcriptografado;
+              $imagemCardinfor = "imagemBibliotecarioInfo" . (string)$idcriptografado;
+              $dataAdmissaoCardinfo = "dataAdmissaoBibliotecarioInfo" . (string)$idcriptografado;
+              $dataEgressoCardinfo  ="dataEgressoBibliotecarioInfo" . (string)$idcriptografado;
+              $nivelCardinfo = "nivelBibliotecarioInfo" . (string)$idcriptografado;
 
-              $btnFecharInformacao = "btnFecharInformacaoAutor".(string)$idcriptografado;
-              $btnSalvarAlteracoes = "btnSalvarAlteracoesAutor".(string)$idcriptografado;
-              $btnExluirAutor = "btnExcluirAutor". (string)$idcriptografado;
+              $exclusao = "exclusaoBibliotecario" . (string)$idcriptografado;
+              $nomeCardExclusao = "nomeBibliotecarioExclusao" . (string)$idcriptografado;
+              $emailCardExclusao = "emailBibliotecarioExclusao" . (string)$idcriptografado;
+              $cpfCardExclusao = "cpfBibliotecarioExclusao" . (string)$idcriptografado;
+              $imagemCardExclusao = "imagemBibliotecarioExclusao" . (string)$idcriptografado;
+              $dataAdmissaoCardExclusao = "dataAdmissaoBibliotecarioExclusao" . (string)$idcriptografado;
+              $dataEgressoCardExclusao  ="dataEgressoBibliotecarioExclusao" . (string)$idcriptografado;
+              $nivelCardExclusao = "nivelBibliotecarioExclusao" . (string)$idcriptografado;
 
-              $formularioEdicao = "formularioEdicaoAutor" . (string)$idcriptografado;
-              $nomeformedicao = "nomeEdicaoAutor" . (string)$idcriptografado;
-              $nacionalidadeformedicao = "nacionalidadeEdicaoAutor" . (string)$idcriptografado;
-              $descricaoformedicao = "descricaoEdicaoAutor" . (string)$idcriptografado;
+              $btnFecharInformacao = "btnFecharInformacaoBibliotecario".(string)$idcriptografado;
+              $btnSalvarAlteracoes = "btnSalvarAlteracoesBibliotecario".(string)$idcriptografado;
+              $btnExluirBibliotecario = "btnExcluirBibliotecario". (string)$idcriptografado;
 
-              $resultadoPesquisa = "resultadoPesquisaAutor" . (string)$idcriptografado;
+              $edicao = "edicaoBibliotecario" . (string)$idcriptografado;
+              $formularioEdicao = "formularioEdicaoBibliotecario" . (string)$idcriptografado;
+              $nomeformedicao = "nomeBibliotecarioEdicao" . (string)$idcriptografado;
+              $emailformedicao = "emailBibliotecarioEdicao" . (string)$idcriptografado;
+              $cpfformedicao = "cpfBibliotecarioEdicao" . (string)$idcriptografado;
+              $imagemformedicao = "imagemBibliotecarioEdicao" . (string)$idcriptografado;
+              $novaimagemgformedicao  ="novaimagemBibliotecarioEdicao" . (string)$idcriptografado;
+              $dataAdmissaoformedicao = "dataAdmissaoBibliotecarioEdicao" . (string)$idcriptografado;
+              $senhaLoginformedicao ="senhaLoginBibliotecarioEdicao" . (string)$idcriptografado;
+              $confirmacaosenhaformedicao = "confirmacaoSenhaEdicao" . (string)$idcriptografado;
+              $dataEgressoformedicao  ="dataEgressoBibliotecarioEdicao" . (string)$idcriptografado;
+              $nivelformedicao = "nivelBibliotecarioEdicao" . (string)$idcriptografado;
+
+              $cargocomumformedico = "cargoComumBibliotecarioEdicao"  . (string)$idcriptografado;
+              $cargoadministrador = "cargoAdministradorBibliotecarioEdicao"  . (string)$idcriptografado;
+
+              $resultadoPesquisa = "resultadoPesquisaBibliotecario" . (string)$idcriptografado;
+
+              $resultadoPesquisaNome = "nomeBibliotecarioCard" . (string)$idcriptografado;
+              $resultadoPesquisaemail = "emailBibliotecarioCard" . (string)$idcriptografado;
 
       $resp .= "
-             <!--Janelas-->
+          
 
-             <!--Janela que exibe as informações-->
-              <div class='modal informacoes' tabindex='-1' id= '$informacao'>
-               <div class='modal-dialog'>
-                <div class='modal-content'>
-                 <div class='modal-header'>
-                 <h5 class='modal-title'>Informações</h5>
-                 <button
-                 type='button'
-                 class='btn-close'
-                 data-bs-dismiss='modal'
-                 aria-label='Close'
-                 ></button>
-                </div>
+<!--Janela de Informações-->
+
+      <div class='modal' tabindex='-1' id='$informacao'>
+        <div class='modal-dialog'>
+          <div class='modal-content'>
+            <div class='modal-header'>
+              <h5 class='modal-title'>Informações</h5>
+              <button
+                type='button'
+                class='btn-close'
+                data-bs-dismiss='modal'
+                aria-label='Close'
+              ></button>
+            </div>
             <div class='modal-body d-flex flex-column gap-2'>
-              <p class='mb-0 text-muted'><strong>Nome:</strong>'$nome'</p>
+              <p class='mb-0 text-muted text-break' id='$nomeCardinfo'><strong>Bibliotecario:</strong>$nome</p>
 
-              <p class='mb-0 text-muted'>
-                <strong>Nascionalidade:</strong> '$nacionalidade'
+              <p class='mb-0 text-muted text-break' id='$dataAdmissaoCardinfo'>
+                <strong>Data de Admissao:</strong> $dataAdmissao
               </p>
 
-              <p class='mb-0 text-muted'>
-                <strong>Descrição:</strong> 
-                 '$descricao'
+               <p class='mb-0 text-muted text-break' id='$dataEgressoCardinfo'>
+                <strong>Data de Egresso:</strong> $dataEgresso
               </p>
+
+              <p class='mb-0 text-muted text-break' id='$emailCardinfo'>
+                <strong>Email:</strong> $email
+              </p>
+
+              <p class='mb-0 text-muted text-break' id='$cpfCardinfo'>
+                <strong>CPF:</strong> $cpf
+              </p>
+
             </div>
             <div class='modal-footer'>
               <button
                 type='button'
-                class='btn btn-secondary'
+                class='btn btn-danger'
                 data-bs-dismiss='modal'
+                id='$btnFecharInformacao'
               >
-                Fechar
+                Cancelar
               </button>
             </div>
           </div>
         </div>
       </div>
 
-      <!--Janela de confirmação de exclusão-->
-      <div class='modal exclusoes' tabindex='-1' id='$exclusao'>
+       <!--Janela de confirmação de exclusão-->
+      <div class='modal' tabindex='-1' id='$exclusao'>
         <div class='modal-dialog'>
           <div class='modal-content'>
             <div class='modal-header'>
@@ -145,21 +218,29 @@ if(empty($nomeAutor)) {
               ></button>
             </div>
             <div class='modal-body d-flex flex-column gap-2'>
-            
-              <input type='hidden' name='idExclusaoAutor' value= '$idcriptografado'>
 
-              <p class='mb-0 text-muted'><strong>Nome:</strong>'$nome'</p>
+              <input type='hidden' name='idExclusaoBibliotecario' value= '$idcriptografado'>
+              <input type='hidden' name='idExclusaoPessoa' value= '$pessoaCriptografada'>
 
-              <p class='mb-0 text-muted'>
-                <strong>Nascionalidade:</strong> '$nacionalidade'
+            <p class='mb-0 text-muted text-break' id='$nomeCardExclusao'><strong>Bibliotecario:</strong>$nome</p>
+
+              <p class='mb-0 text-muted text-break' id='$dataAdmissaoCardExclusao'>
+                <strong>Data de Admissao:</strong> $dataAdmissao
               </p>
 
-              <p class='mb-0 text-muted'>
-                <strong>Descrição:</strong> 
-                 '$descricao'
+               <p class='mb-0 text-muted text-break' id='$dataEgressoCardExclusao'>
+                <strong>Data de Egresso:</strong> $dataEgresso
               </p>
 
-              <h4>Você realmente deseja excluir este Autor?</h4>
+              <p class='mb-0 text-muted text-break' id='$emailCardExclusao'>
+                <strong>Email:</strong> $email
+              </p>
+
+              <p class='mb-0 text-muted text-break' id='$cpfCardExclusao'>
+                <strong>CPF:</strong> $cpf
+              </p>
+
+              <h4>Você realmente deseja excluir este Bibliotecario ?</h4>
             </div>
             <div class='modal-footer'>
               <button
@@ -169,18 +250,18 @@ if(empty($nomeAutor)) {
               >
                 Cancelar
               </button>
-              <button type='button' class='btn btn-primary btnExcluirAutor' id='$btnExluirAutor'>Excluir</button>
+              <button type='button' class='btn btn-primary btnExcluirBibliotecario' id='$btnExluirBibliotecario'>Excluir</button>
             </div>
           </div>
         </div>
       </div>
 
-      <!--Janela de edição-->
-      <div class='modal edicoes' tabindex='-1' id='$edicao'>
+    <!--Janela de edição-->
+      <div class='modal' tabindex='-1' id='$edicao'>
         <div class='modal-dialog'>
           <div class='modal-content'>
             <div class='modal-header'>
-              <h5 class='modal-title'>Editando..</h5>
+              <h5 class='modal-title'>Editando...</h5>
               <button
                 type='button'
                 class='btn-close'
@@ -192,76 +273,124 @@ if(empty($nomeAutor)) {
               <form
                 action='#'
                 target='_self'
-                method='POST'
-                id='$formularioEdicao'
+                method='post'
+                enctype='multipart/form-data'
+                id='formularioEdicaoBibliotecario'
+                class='d-flex flex-column align-items-center gap-3'
               >
-                <div class='row g-3'>
-                  <div class='col-10'>
-                    <label for='nomeEdicaoAutor' class='form-label'
-                      >Nome:</label
-                    >
-                    <input
-                      type='text'
-                      class='form-control'
-                      id='$nomeformedicao'
-                      value = '$nome'
-                      name='nomeEdicaoAutor'
-                      required
-                    />
+
+              <div class='row g-3'>
+                  <div class='col-12'>
+                    <label for='$nomeformedicao' class='form-label'>Nome:</label>
+                    <input type='text' value='$nome' class='form-control' id='$nomeformedicao' name='nomeEdicaoBibliotecario' required>
+                    <span id='notificacaoErrorEdicaonomeBibliotecario$idcriptografado' class='text-danger notificacoesErrorBibliotecario'></span>
                   </div>
-                  <div class='col-8'>
-                    <label for='$nacionalidadeformedicao' class='form-label'
-                      >Nacionalidade:</label
-                    >
-                    <input
-                      type='text'
-                      class='form-control'
-                      id='$nacionalidadeformedicao'
-                      value = '$nacionalidade'
-                      name='nacionalidadeEdicaoAutor'
-                      required
-                    />
+
+                 <div class='col-12'>
+                    <label for='$emailformedicao' class='form-label'>E-mail:</label>
+                    <input type='email' value='$email' class='form-control' id='$emailformedicao' name='emailEdicaoBibliotecario' required>
+                    <span id='notificacaoErrorEdicaoEmailBibliotecario$idcriptografado' class='text-danger notificacoesErrorBibliotecario'></span>
+                 </div>
+
+                 <div class='col-7'>
+                   <label for='$dataAdmissaoformedicao' class='form-label'>Data de Admissao:</label>
+                   <input type='date'value='$dataAdmissao' class='form-control' id='$dataAdmissaoformedicao' name='dataAdmissaoEdicaoBibliotecario' required>
+                   <span id='notificacaoErrorEdicaoDataAdmissaoBibliotecario$idcriptografado' class='text-danger notificacoesErrorBibliotecario'></span>
+                 </div>
+
+                  <div class='col-7'>
+                   <label for='$dataEgressoformedicao' class='form-label'>Data de Egresso:</label>
+                   <input type='date'value='$dataEgresso' class='form-control' id='$dataEgressoformedicao' name='dataEgressoEdicaoBibliotecario' required>
+                   <span id='notificacaoErrorEdicaoDataEgressoBibliotecario$idcriptografado' class='text-danger notificacoesErrorBibliotecario'></span>
+                 </div>
+
+                 <div class='col-8'>
+                  <label for='$cpfformedicao' class='form-label'>CPF:</label>
+                  <input type='text'
+                     class='form-control'
+                     id='$cpfformedicao'
+                     name='cpfEdicaoBibliotecario'
+                     value='$cpf'
+                     placeholder='000.000.000-00'
+                     maxlength='14'
+                     required>
+                  <span id='notificacaoErrorEdicaoCPFBibliotecario$idcriptografado' class='text-danger notificacoesErrorBibliotecario'></span>
+                 </div>
+
+                 <div class='col-10 d-flex flex-column gap-2'>
+
+                   <label for='$imagemformedicao' class='form-label'>Imagem de Perfil:</label>
+                   
+                  
+                      <img
+                        id='$imagemformedicao'
+                        src='$imagem'
+                        alt='Foto Usuário'
+                        style='width: 8em; height: 8em; object-fit: cover; object-position: center;'
+                      >
+                 
+                  
+                   <p>Nova Imagem:</p>
+                   <input type='file' class='form-control' id='$novaimagemgformedicao' name='imagemEdicaoBibliotecario'> 
+                  
+                   <span id='notificacaoErrorEdicaoImagemBibliotecario$idcriptografado' class='text-danger notificacoesErrorBibliotecario'></span>
+                 </div>
+
+                 <div class='col-8 d-flex flex-column gap-2'>
+                  <label for='$senhaLoginformedicao' class='form-label'>Senha:</label>
+                  <input type='password' value='$senhaLogin' class='form-control' id='$senhaLogin' name='senhaEdicaoBibliotecario' required>
+                  <span id='notificacaoErrorEdicaoSenhaBibliotecario$idcriptografado' class='text-danger notificacoesErrorBibliotecario'></span>
+                 </div>
+
+                 <div class='col-8 d-flex flex-column gap-2'>
+                   <label for='$confirmacaosenhaformedicao' class='form-label'>Confirmar Senha:</label>
+                   <input type='password' value='$senhaLogin' class='form-control' id='$confirmacaosenhaformedicao' name='confirmarSenhaEdicaoBibliotecario' required>
+                   <span id='notificacaoErrorEdicaoConfirmacaoSenhaBibliotecario$idcriptografado' class='text-danger notificacoesErrorBibliotecario'></span>
+                 </div>
+
+                <div class='col-12 d-flex flex-column gap-2'>
+                  <p>Nível do cargo:</p>
+                  <div class='input-group d-flex flex-row gap-2'>
+                    <input type='radio' id='$cargocomumformedico' name='cargo' value='comum'>
+                    <label for='$cargocomumformedico'>Comum</label>
                   </div>
-                  <div class='col-12 d-flex flex-column'>
-                    <label for='$descricaoformedicao' class='form-label'
-                      >Descrição:</label
-                  >
-                    <textarea
-                      id='$descricaoformedicao'
-                      name='descricaoEdicaoAutor'
-                      rows='6'
-                      cols='6'
-                    >$descricao</textarea>
+                  <div class='input-group d-flex flex-row gap-2'>
+                    <input type='radio' id='$cargoadministrador' name='cargo' value='administrador'>
+                    <label for='$cargoadministrador'>Administrador</label>
                   </div>
-                  <input type='hidden' value='$idcriptografado' name='idEdicaoAutor'>
+                 <span id='notificacaoErrorEdicaoCargoBibliotecario$idcriptografado' class='text-danger notificacoesErrorBibliotecario'></span>
                 </div>
-              </form>
-            </div>
+
+                 <span id='notificacaoErrorEdicaoIDBibliotecario$idcriptografado' class='text-danger notificacoesErrorBibliotecario'></span>
+
+
+                 <input type='hidden' name='idEdicaoBibliotecario' value= '$idcriptografado'>
+                 <input type='hidden' name='idEdicaoPessoa' value= '$pessoaCriptografada'>
+              </div>
+            </form>
+          </div>
+
             <div class='modal-footer'>
-              <button
-                type='button'
-                class='btn btn-danger'
-                data-bs-dismiss='modal'
-              >
+              <button type='button' class='btn btn-danger' data-bs-dismiss='modal'>
                 Cancelar
               </button>
-              <button type='button' class='btn btn-primary btnSalvarAlteracoesAutor' id='$btnSalvarAlteracoes'>
+              <button type='button' class='btn btn-primary btnSalvarAlteracoesBibliotecario' id='$btnSalvarAlteracoes'>
                 Salvar Alterações
               </button>
             </div>
           </div>
+          </div>
         </div>
-      </div>";
+      </div>
 
-      $resp .= "
-
+      
       <!--Resultados da Pesquisa-->
       <div class='row justify-content-center ms-5'>
         <div class='col-md-8 mt-3'>
           <div class='card shadow-sm'>
             <div
               class='card-body'
-              id='$resultadoPesquisa'
+              id='resultadoPesquisa'
               data-bs-toggle='modal'
               data-bs-target='#$informacao'
             >
@@ -269,18 +398,25 @@ if(empty($nomeAutor)) {
                 <div
                   class='d-flex flex-column flex-md-row align-items-center justify-content-between gap-3'
                 >
+                  <!-- Foto -->
+                  <img
+                    class='rounded-circle'
+                    alt='Imagem Usuário'
+                    src='$imagem'
+                    width='90'
+                    height='90'
+                    style='border: 3px solid #205bc7;'
+                  />
+
                   <!-- Informações -->
                   <div class='flex-grow-1 d'>
                     <h5 class='mb-1'>$nome</h5>
-
-                     <p class='mb-0 text-muted'>
-                      <strong>Nacionalidade: </strong>
-                       $nacionalidade
+                    <p class='mb-0 text-muted'>
+                      Email: $email
                     </p>
+                  </div>
 
-                </div>
-
-                  <!--Botões-->
+                  <!-- Botões -->
                   <div class='d-flex flex-nowrap gap-2'>
                     <div
                       class='btn btn-success'
@@ -292,7 +428,7 @@ if(empty($nomeAutor)) {
                         <svg
                           xmlns='http://www.w3.org/2000/svg'
                           width='2em'
-                          height=''2em'
+                          height='2em'
                           viewBox='0 0 24 24'
                         >
                           <path d='M0 0h24v24H0z' fill='none' />
@@ -333,9 +469,12 @@ if(empty($nomeAutor)) {
                 </div>
               </div>
             </div>
-          </div> 
+          </div>
         </div>
-      </div>";
+      </div>
+
+      
+      ";
 
        }
 
@@ -345,30 +484,39 @@ if(empty($nomeAutor)) {
      }else{
 
       $resp = "
+      <div class='row justify-content-center ms-5'>
+        <div class='col-md-8 mt-3'>
+          <div class='card shadow-sm'>
            <div  class='card shadow-sm'>
              <div class='card-body'id='nadaencontrado'>
                <div class='border rounded p-3 mb-3'>
                  <div class='d-flex flex-column flex-md-row align-items-center justify-content-between gap-3'>
                    <!-- Informações -->
-                   <h3>Nenhum Autor encontrado encontrado</h3>
+                   <p>Nenhum Bibliotecario encontrado</p>
                  </div>
                </div>
              </div>
            </div>
+          </div>
+         </div>
+      </div>
+  
     ";
 
+      
       responder(false,$resp,"resposta");
 
     }
 
     //Termina consulta e encerra o estado de preparação
-    mysqli_stmt_close($stmt);
-
+    mysqli_stmt_close($stmt);  //  Fecha uma declaração preparada
+    mysqli_close($conexao);
      
   }else{
-    responder(true,"Não foi possível consultarmos nosso banco de dados!","notificacaoErrorAutor");
+    mysqli_close($conexao);
+    responder(true,"Não foi possível consultarmos nosso banco de dados!","notificacaoErrorBibliotecario");
   }
 
-   mysqli_close($conexao);
+   
 
 ?>

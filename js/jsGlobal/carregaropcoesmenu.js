@@ -433,20 +433,27 @@ function gerenciarEmprestimos(){ // Pronta e transformado v v
               ></button>
             </div>
             <div class="modal-body d-flex flex-column gap-2">
+            
               <p class="mb-0 text-muted"><strong>Empréstimo:</strong> 00001</p>
+
               <p class="mb-0 text-muted">
                 <strong>Data de realização:</strong> 00/00/0000
               </p>
+
               <p class="mb-0 text-muted">
                 <strong>Previsão de entrega:</strong> 00/00/0000
               </p>
+
               <p class="mb-0 text-muted">
                 <strong>Data de entrega:</strong>00/00/0000
               </p>
+
               <p class="mb-0 text-muted"><strong>Leitor:</strong> XXXXXXXXX</p>
+
               <p class="mb-0 text-muted">
                 <strong>CPF do Leitor:</strong>XXXXXXXXXXXX
               </p>
+
             </div>
             <div class="modal-footer">
               <button
@@ -3629,6 +3636,7 @@ function gerenciarLivros(){ // Pronta e transformado v v
   `;
 } //Reestruturado
 
+/*
 function gerenciarEditoras(){ // Pronta e transformado v v
    menu.innerHTML = "";
    menu.innerHTML = `
@@ -3801,6 +3809,7 @@ function gerenciarEditoras(){ // Pronta e transformado v v
     </main>
    `;
 } // PHP de Consulta em andamento, Reestruturado
+*/
 
 function pesquisarLivros(){ // Pronta
   menu.innerHTML = "";
@@ -3834,129 +3843,3 @@ function pesquisarLivros(){ // Pronta
       </main>
   `;
 } // Reestruturado 
-
-function gerenciarAutores(){ // Pronta e transformado v v
-  menu.innerHTML = "";
-  menu.innerHTML =  `
-    
-  <main class="container-fluid px-4 mt-5">
-    <div class="container py-5 d-flex flex-column">
-      <!--Barra de Pesquisa-->
-       <div class="row justify-content-center mb-4 mt-5">
-        <div class="col-md-8">
-          <div class="mb-3 d-flex flex-row gap-2">
-            <button type="button" class="input-group-text lupa" id="lupaAutor" class="lupa">
-              <i class="fas fa-search"></i>
-            </button>
-            <input
-              type="text"
-              class="form-control barraPesquisaGerenciamento"
-              id="pesquisaAutores"
-              name="pesquisaAutores"
-              placeholder="Autor..."
-            />
-            <button
-              class="btn btn-warning fs-4 px-3"
-              data-bs-toggle="modal"
-              data-bs-target="#cadastrarAutor"
-              id="adicionarAutor"
-              type="button"
-            >
-              <i
-                ><svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="0.7em"
-                  height="0.7em"
-                  viewBox="0 0 24 24"
-                >
-                  <path d="M0 0h24v24H0z" fill="none" />
-                  <path
-                    fill="currentColor"
-                    fill-rule="evenodd"
-                    d="M12 3.5A1.5 1.5 0 0 1 13.5 5v5.5H19a1.5 1.5 0 0 1 0 3h-5.5V19a1.5 1.5 0 0 1-3 0v-5.5H5a1.5 1.5 0 0 1 0-3h5.5V5A1.5 1.5 0 0 1 12 3.5"
-                    clip-rule="evenodd"
-                  /></svg
-              ></i>
-            </button>
-          </div>
-       </div>
-      </div>
-
-      <!--Janela de Cadastro-->
-       <div class='modal' tabindex='-1' id='cadastrarAutor'>
-        <div class='modal-dialog'>
-          <div class='modal-content'>
-            <div class='modal-header'>
-              <h5 class='modal-title'>Cadastrando..</h5>
-              <button
-                type='button'
-                class='btn-close'
-                data-bs-dismiss='modal'
-                aria-label='Close'
-              ></button>
-            </div>
-            <div class='modal-body'>
-              <form
-                action='#'
-                target='_self'
-                method='post'
-                id='formularioCadastroAutor'
-              >
-               <div class='row g-3'>
-                  <div class='col-10'>
-                    <label for='nomeCadastroAutor' class='form-label'
-                      >Nome:</label
-                    >
-                    <input
-                      type='text'
-                      class='form-control'
-                      id='nomeCadastroAutor'
-                      name='nomeCadastroAutor'
-                      required
-                    />
-                  </div>
-                  <div class='col-8'>
-                    <label for='nacionalidadeCadastroAutor' class='form-label'
-                      >Nacionalidade:</label
-                    >
-                    <input
-                      type='text'
-                      class='form-control'
-                      id='nacionalidadeCadastroAutor'
-                      name='nacionalidadeCadastroAutor'
-                    />
-                  </div>
-                  <div class='col-12 d-flex flex-column'>
-                    <label for='descricaoCadastroAutor' class='form-label'
-                      >Descrição:</label
-                  >
-                    <textarea
-                      id='descricaoCadastroAutor'
-                      name='descricaoCadastroAutor'
-                      rows='6'
-                      cols='6'
-                    ></textarea>
-                  </div>
-                <div/>
-              </form>
-            </div>
-            <div class='modal-footer'>
-              <button
-                type='button'
-                class='btn btn-danger'
-                data-bs-dismiss='modal'
-              >
-                Cancelar
-              </button>
-              <button type='button' class='btn btn-primary' id="btnCadastroAutor">
-                Cadastrar Autor
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-   </main>
-  
-  `;
-} // PHP de Consulta, feito. Reestruturado
