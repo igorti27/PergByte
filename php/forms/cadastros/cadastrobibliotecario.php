@@ -185,7 +185,7 @@
             $stmt = mysqli_prepare($conexao,$sql2);
 
             if(!$stmt){
-      
+                
                mysqli_close($conexao);
                responder(true,"Error ao tentar preparar a requisição","notificacaoErrorBibliotecario");
             }

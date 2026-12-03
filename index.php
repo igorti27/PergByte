@@ -1,3 +1,5 @@
+<?php session_start(); ?>
+
 <!doctype html>
 <html lang="en">
   <head>
@@ -130,6 +132,14 @@
       </section>
 
       <section class="area-formulario">
+  
+       <?php 
+          echo $_SESSION["error"];
+
+          unset($_SESSION["error"]);
+          
+       ?>
+
         <div class="caixa">
           <div class="abas">
             <button
@@ -155,7 +165,7 @@
               <p>Use uma conta cadastrada para entrar.</p>
             </div>
 
-            <form action="php/login.php" method="POST" onsubmit="entrar(event)">
+            <form action="loginreserva.php" method="POST">
               <label>
                 E-mail
 
